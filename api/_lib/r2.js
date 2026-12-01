@@ -199,5 +199,12 @@ export function presignPut(key, contentType = "application/octet-stream", expire
 }
 
 function decodeXml(s) {
-  return String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  // R2 escapes keys in list XML (e.g. "'" → "&apos;"); decode every named and
+  // numeric entity, with &amp; last so "&amp;apos;" stays a literal "&apos;".
+  const named = { lt: "<", gt: ">", quot: '"', apos: "'" };
+  return String(s)
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&(lt|gt|quot|apos);/g, (_, n) => named[n])
+    .replace(/&amp;/g, "&");
 }

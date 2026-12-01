@@ -226,22 +226,67 @@
     }
     throw new Error("blocked by R2 CORS. In Cloudflare → R2 → your bucket → Settings → CORS Policy, allow PUT from " + location.origin + " (files ≤ 3 MB still upload via fallback).");
   }
+  /* ---------- website sync (gallery) ----------
+     The public gallery reads js/data/media-manifest.json and loads
+     pre-sized thumbnails from thumbs/<consumer>/<file>. Sizes match what
+     js/gallery.js and js/region-gallery.js request (cover-cropped). */
+  const SITE_FOLDER = "images/gallery";
+  const GALLERY_THUMBS = {
+    "thumbs/gallery":        { "2x6":[420,1260], "4x6":[620,930], "6x4":[900,600] },
+    "thumbs/region-gallery": { "2x6":[280,840],  "4x6":[440,660], "6x4":[600,400] },
+  };
+  const folderOf = (k) => k.includes("/") ? k.slice(0, k.lastIndexOf("/")) : "";
+  const isSiteKey = (k) => folderOf(k) === SITE_FOLDER;
+  async function makeThumb(file, w, h) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.max(w / bmp.width, h / bmp.height);
+    const sw = w / s, sh = h / s;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, w, h);
+    bmp.close?.();
+    return await new Promise((ok, bad) => c.toBlob(b => b ? ok(b) : bad(new Error("thumbnail failed")), "image/jpeg", 0.85));
+  }
+  async function uploadSiteThumbs(key, file) {
+    const name = key.split("/").pop();
+    const fmt = (name.match(/^(\d+x\d+)_/i) || [])[1]?.toLowerCase();
+    if (!fmt || !/\.(jpe?g|png|webp|avif)$/i.test(name)) return;
+    for (const [dir, sizes] of Object.entries(GALLERY_THUMBS)) {
+      if (!sizes[fmt]) continue;
+      await uploadOne(`${dir}/${name}`, await makeThumb(file, ...sizes[fmt]));
+    }
+  }
+  async function syncSite(note) {
+    try {
+      const d = await call({ action:"assets-sync-site", folders:[SITE_FOLDER] });
+      const r = d.results?.[SITE_FOLDER];
+      return r?.changed ? " Website gallery updated — live in about a minute." : "";
+    } catch (e) {
+      return ` ⚠ Website gallery not updated: ${e.message}`;
+    }
+  }
+
   async function uploadFiles(files) {
     if (!files.length) return;
     const folder = els.uploadFolder.value.trim().replace(/^\/+|\/+$/g, "");
-    let done = 0;
+    let done = 0, touchedSite = false;
     for (const file of files) {
       const key = (folder ? folder + "/" : "") + file.name;
       els.uploadStatus.innerHTML = `<div class="up-row"><span class="loading"></span> Uploading ${esc(file.name)} (${done+1}/${files.length})…</div>`;
       try {
         await uploadOne(key, file);
+        if (isSiteKey(key)) { touchedSite = true; await uploadSiteThumbs(key, file); }
         done++;
       } catch (e) {
-        els.uploadStatus.innerHTML = `<div class="up-row" style="color:#B4462F;">${esc(file.name)}: ${esc(e.message)}</div>`;
+        const siteNote = touchedSite ? await syncSite() : "";
+        els.uploadStatus.innerHTML = `<div class="up-row" style="color:#B4462F;">${esc(file.name)}: ${esc(e.message)}${esc(siteNote)}</div>`;
+        if (done) await load();
         return;
       }
     }
-    els.uploadStatus.innerHTML = `<div class="up-row" style="color:#2F7A4F;">✓ Uploaded ${done} file${done===1?"":"s"}.</div>`;
+    if (touchedSite) els.uploadStatus.innerHTML = `<div class="up-row"><span class="loading"></span> Updating website gallery…</div>`;
+    const siteNote = touchedSite ? await syncSite() : "";
+    els.uploadStatus.innerHTML = `<div class="up-row" style="color:${/⚠/.test(siteNote) ? "#B4462F" : "#2F7A4F"};">✓ Uploaded ${done} file${done===1?"":"s"}.${esc(siteNote)}</div>`;
     els.fileInput.value = "";
     await load();
   }
@@ -296,7 +341,8 @@
       let key = origKey;
       if (newKey && newKey !== origKey) { const d = await call({ action:"assets-rename", key: origKey, newKey }); key = d.key; }
       await call({ action:"assets-meta", key, metadata });
-      status.style.color = "#2F7A4F"; status.textContent = "Saved ✓";
+      const siteNote = (key !== origKey && (isSiteKey(origKey) || isSiteKey(key))) ? await syncSite() : "";
+      status.style.color = /⚠/.test(siteNote) ? "#B4462F" : "#2F7A4F"; status.textContent = "Saved ✓" + siteNote;
       await load(); setTimeout(closeDrawer, 500);
     } catch (e) { status.style.color = "#B4462F"; status.textContent = e.message; }
   }
@@ -310,7 +356,14 @@
   confirmOverlay.addEventListener("click", e => { if (e.target===confirmOverlay) closeConfirm(); });
   confirmOk.addEventListener("click", async () => {
     if (!pendingDel) return; confirmOk.disabled=true; confirmOk.textContent="Deleting…";
-    try { await call({ action:"assets-delete", key: pendingDel }); closeConfirm(); await load(); }
+    try {
+      const key = pendingDel;
+      await call({ action:"assets-delete", key });
+      const siteNote = isSiteKey(key) ? await syncSite() : "";
+      closeConfirm();
+      if (siteNote) els.uploadStatus.innerHTML = `<div class="up-row" style="color:${/⚠/.test(siteNote) ? "#B4462F" : "#2F7A4F"};">Deleted ${esc(key.split("/").pop())}.${esc(siteNote)}</div>`;
+      await load();
+    }
     catch (e) { confirmOk.textContent="Failed — retry"; confirmOk.disabled=false; }
   });
 

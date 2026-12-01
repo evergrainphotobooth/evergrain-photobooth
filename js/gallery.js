@@ -27,6 +27,8 @@
   // (pixel-identical to the former Supabase on-the-fly render).
   const thumb = (name) =>
     `${R2}/thumbs/gallery/${encodeURIComponent(name)}`;
+  // Original upload — used if a thumbnail hasn't been generated yet.
+  const full = (name) => `${R2}/images/gallery/${encodeURIComponent(name)}`;
 
   // "6x4_Dominic's_1st_birthday_6.jpg" -> "Dominic's 1st birthday"
   const label = (name) =>
@@ -50,8 +52,11 @@
   }
 
   const itemHTML = (it, w, h) =>
-    `<figure class="gal-item"><img src="${thumb(it.name, w, h)}" alt="${label(
+    `<figure class="gal-item"><img src="${thumb(it.name, w, h)}" data-full="${full(
       it.name
+    )}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${label(it.name).replace(
+      /"/g,
+      "&quot;"
     )}" loading="lazy" decoding="async" draggable="false" /></figure>`;
 
   // Render one row: each photo once, in a scroll container with prev/next

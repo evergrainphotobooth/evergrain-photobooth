@@ -8,6 +8,39 @@
 
 import { list, head, del, copy, put, presignPut, putBucketCors, publicUrl, r2cfg, r2Configured } from "./r2.js";
 
+import { getJson, putJson } from "./github.js";
+
+// R2 folders whose contents the public site reads from the committed
+// js/data/media-manifest.json, plus the thumbnail folders the site loads
+// (thumbs/<consumer>/<file>). Keep in sync with GALLERY_THUMBS in admin/assets.html.
+const MANIFEST_PATH = "js/data/media-manifest.json";
+const SITE_FOLDERS = {
+  "images/gallery": { manifestKey: "gallery", thumbs: ["thumbs/gallery", "thumbs/region-gallery"] },
+};
+const SITE_IMG_RE = /\.(jpe?g|png|webp|avif)$/i;
+const folderOf = (k) => (k.includes("/") ? k.slice(0, k.lastIndexOf("/")) : "");
+const baseName = (k) => k.split("/").pop();
+
+// Rewrite one manifest list from what's actually in R2. Commits (→ Vercel
+// redeploy) only when the list changed.
+async function syncManifest(folder, cfg) {
+  const site = SITE_FOLDERS[folder];
+  if (!site) return { changed: false };
+  const names = (await list(folder + "/", cfg))
+    .map((o) => o.key.slice(folder.length + 1))
+    .filter((n) => n && !n.includes("/") && SITE_IMG_RE.test(n))
+    .sort();
+  const cur = await getJson(MANIFEST_PATH);
+  if (!cur) throw new Error("media-manifest.json not found in repo");
+  const before = cur.data[site.manifestKey] || [];
+  if (JSON.stringify(before) === JSON.stringify(names)) return { changed: false, count: names.length };
+  cur.data[site.manifestKey] = names;
+  await putJson(MANIFEST_PATH, cur.data, cur.sha, `CMS: sync ${site.manifestKey} manifest with R2 (${names.length} files)`);
+  const added = names.filter((n) => !before.includes(n));
+  const removed = before.filter((n) => !names.includes(n));
+  return { changed: true, count: names.length, added, removed };
+}
+
 // Server-proxied upload cap: Vercel rejects request bodies over ~4.5 MB and
 // base64 adds ~33%, so keep raw files ≤ 3 MB on this path.
 const PROXY_MAX_BYTES = 3 * 1024 * 1024;
@@ -77,12 +110,30 @@ export async function handleAssets(req, res, b) {
         if (b.key === b.newKey) return res.status(200).json({ ok: true, key: b.key, url: publicUrl(b.key, cfg) });
         await copy(b.key, b.newKey, {}, cfg);
         await del(b.key, cfg);
+        // Carry site thumbnails along when the file stays in the same site folder.
+        const site = SITE_FOLDERS[folderOf(b.key)];
+        if (site && folderOf(b.key) === folderOf(b.newKey)) {
+          for (const t of site.thumbs) {
+            const from = `${t}/${baseName(b.key)}`, to = `${t}/${baseName(b.newKey)}`;
+            await copy(from, to, {}, cfg).then(() => del(from, cfg)).catch(() => {});
+          }
+        }
         return res.status(200).json({ ok: true, key: b.newKey, url: publicUrl(b.newKey, cfg) });
       }
       case "assets-delete": {
         if (!b.key) return res.status(400).json({ error: "key required" });
         await del(b.key, cfg);
+        const site = SITE_FOLDERS[folderOf(b.key)];
+        if (site) for (const t of site.thumbs) await del(`${t}/${baseName(b.key)}`, cfg).catch(() => {});
         return res.status(200).json({ ok: true });
+      }
+      case "assets-sync-site": {
+        // Update the website's media manifest for every site folder touched.
+        const folders = [...new Set((Array.isArray(b.folders) ? b.folders : Object.keys(SITE_FOLDERS)))]
+          .filter((f) => SITE_FOLDERS[f]);
+        const results = {};
+        for (const f of folders) results[f] = await syncManifest(f, cfg);
+        return res.status(200).json({ ok: true, results });
       }
       default:
         return res.status(400).json({ error: `Unknown assets action: ${b.action}` });

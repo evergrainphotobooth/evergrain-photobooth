@@ -9,6 +9,11 @@
   var thumb = function (name) {
     return R2 + "/thumbs/region-gallery/" + encodeURIComponent(name);
   };
+  // Original upload — used if a thumbnail hasn't been generated yet.
+  var fallback = function (name) {
+    return ' data-full="' + R2 + "/images/gallery/" + encodeURIComponent(name) +
+      '" onerror="this.onerror=null;this.src=this.dataset.full"';
+  };
 
   var label = function (name) {
     return name.replace(/^\d+x\d+_/i, "").replace(/_\d+\.[^.]+$/, "").replace(/_/g, " ").trim();
@@ -66,10 +71,10 @@
         var dimsB = thumbDims(b.fmt);
         html += '<div class="region-gallery__stack">';
         html += '<figure class="region-gallery__item ' + sizeClass(a.fmt) + '">';
-        html += '<img src="' + thumb(a.name, dimsA[0], dimsA[1]) + '" alt="' + label(a.name) + '" loading="lazy" decoding="async" draggable="false" />';
+        html += '<img src="' + thumb(a.name, dimsA[0], dimsA[1]) + '"' + fallback(a.name) + ' alt="' + label(a.name) + '" loading="lazy" decoding="async" draggable="false" />';
         html += '</figure>';
         html += '<figure class="region-gallery__item ' + sizeClass(b.fmt) + '">';
-        html += '<img src="' + thumb(b.name, dimsB[0], dimsB[1]) + '" alt="' + label(b.name) + '" loading="lazy" decoding="async" draggable="false" />';
+        html += '<img src="' + thumb(b.name, dimsB[0], dimsB[1]) + '"' + fallback(b.name) + ' alt="' + label(b.name) + '" loading="lazy" decoding="async" draggable="false" />';
         html += '</figure>';
         html += '</div>';
         placed += 2;
@@ -77,14 +82,14 @@
         var it = others[oIdx++];
         var dims = thumbDims(it.fmt);
         html += '<figure class="region-gallery__item ' + sizeClass(it.fmt) + '">';
-        html += '<img src="' + thumb(it.name, dims[0], dims[1]) + '" alt="' + label(it.name) + '" loading="lazy" decoding="async" draggable="false" />';
+        html += '<img src="' + thumb(it.name, dims[0], dims[1]) + '"' + fallback(it.name) + ' alt="' + label(it.name) + '" loading="lazy" decoding="async" draggable="false" />';
         html += '</figure>';
         placed++;
       } else if (lIdx < landscape.length) {
         var solo = landscape[lIdx++];
         var soloD = thumbDims(solo.fmt);
         html += '<figure class="region-gallery__item ' + sizeClass(solo.fmt) + '">';
-        html += '<img src="' + thumb(solo.name, soloD[0], soloD[1]) + '" alt="' + label(solo.name) + '" loading="lazy" decoding="async" draggable="false" />';
+        html += '<img src="' + thumb(solo.name, soloD[0], soloD[1]) + '"' + fallback(solo.name) + ' alt="' + label(solo.name) + '" loading="lazy" decoding="async" draggable="false" />';
         html += '</figure>';
         placed++;
       } else {
