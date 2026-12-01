@@ -6,7 +6,11 @@
    Hobby's 12-function cap. Auth is enforced by the calling route.
    ========================================================= */
 
-import { list, head, del, copy, presignPut, publicUrl, r2cfg, r2Configured } from "./r2.js";
+import { list, head, del, copy, put, presignPut, putBucketCors, publicUrl, r2cfg, r2Configured } from "./r2.js";
+
+// Server-proxied upload cap: Vercel rejects request bodies over ~4.5 MB and
+// base64 adds ~33%, so keep raw files ≤ 3 MB on this path.
+const PROXY_MAX_BYTES = 3 * 1024 * 1024;
 
 const TYPE_BY_EXT = {
   jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image", avif: "image", svg: "image",
@@ -42,6 +46,25 @@ export async function handleAssets(req, res, b) {
         if (!b.key) return res.status(400).json({ error: "key required" });
         const uploadUrl = presignPut(b.key, b.contentType || "application/octet-stream", 900, cfg);
         return res.status(200).json({ ok: true, uploadUrl, url: publicUrl(b.key, cfg), key: b.key });
+      }
+      case "assets-cors": {
+        // Allow the CMS origin (and the production site) to PUT presigned uploads.
+        const origins = new Set();
+        const reqOrigin = req.headers.origin || (req.headers.host ? `https://${req.headers.host}` : "");
+        if (/^https?:\/\/[^/]+$/.test(reqOrigin)) origins.add(reqOrigin);
+        for (const o of String(process.env.R2_CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean)) origins.add(o);
+        if (!origins.size) return res.status(400).json({ error: "No origin to allow" });
+        await putBucketCors([...origins], cfg);
+        return res.status(200).json({ ok: true, origins: [...origins] });
+      }
+      case "assets-upload": {
+        // Fallback for small files when the direct-to-R2 PUT is blocked.
+        if (!b.key || typeof b.data !== "string") return res.status(400).json({ error: "key and data required" });
+        const bytes = Buffer.from(b.data, "base64");
+        if (!bytes.length) return res.status(400).json({ error: "Empty file" });
+        if (bytes.length > PROXY_MAX_BYTES) return res.status(413).json({ error: "File too large for proxied upload" });
+        await put(b.key, bytes, b.contentType || "application/octet-stream", {}, cfg);
+        return res.status(200).json({ ok: true, key: b.key, url: publicUrl(b.key, cfg) });
       }
       case "assets-meta": {
         if (!b.key) return res.status(400).json({ error: "key required" });

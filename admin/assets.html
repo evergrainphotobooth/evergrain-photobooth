@@ -195,6 +195,37 @@
     ["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("is-over"); }));
     dz.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) uploadFiles([...e.dataTransfer.files]); });
   }
+  const PROXY_MAX = 3 * 1024 * 1024; // matches server PROXY_MAX_BYTES
+  let corsTried = false;
+  const toBase64 = (file) => new Promise((ok, bad) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(String(fr.result).split(",")[1] || "");
+    fr.onerror = () => bad(new Error("couldn't read file"));
+    fr.readAsDataURL(file);
+  });
+  async function directPut(key, file, contentType) {
+    const { uploadUrl } = await call({ action:"assets-presign", key, contentType });
+    const r = await fetch(uploadUrl, { method:"PUT", headers:{ "Content-Type": contentType }, body: file });
+    if (!r.ok) throw new Error(`upload failed (${r.status})`);
+  }
+  // A browser "Failed to fetch" (TypeError) on the R2 PUT almost always means
+  // the bucket has no CORS rule for this origin. Try to set one, retry, then
+  // fall back to proxying small files through our API.
+  async function uploadOne(key, file) {
+    const contentType = file.type || "application/octet-stream";
+    try { return await directPut(key, file, contentType); }
+    catch (e) { if (!(e instanceof TypeError)) throw e; }
+    if (!corsTried) {
+      corsTried = true;
+      try { await call({ action:"assets-cors" }); return await directPut(key, file, contentType); }
+      catch (e) { if (!(e instanceof TypeError) && !/cors/i.test(e.message)) throw e; }
+    }
+    if (file.size <= PROXY_MAX) {
+      await call({ action:"assets-upload", key, contentType, data: await toBase64(file) });
+      return;
+    }
+    throw new Error("blocked by R2 CORS. In Cloudflare → R2 → your bucket → Settings → CORS Policy, allow PUT from " + location.origin + " (files ≤ 3 MB still upload via fallback).");
+  }
   async function uploadFiles(files) {
     if (!files.length) return;
     const folder = els.uploadFolder.value.trim().replace(/^\/+|\/+$/g, "");
@@ -203,9 +234,7 @@
       const key = (folder ? folder + "/" : "") + file.name;
       els.uploadStatus.innerHTML = `<div class="up-row"><span class="loading"></span> Uploading ${esc(file.name)} (${done+1}/${files.length})…</div>`;
       try {
-        const { uploadUrl } = await call({ action:"assets-presign", key, contentType: file.type || "application/octet-stream" });
-        const put = await fetch(uploadUrl, { method:"PUT", headers:{ "Content-Type": file.type || "application/octet-stream" }, body: file });
-        if (!put.ok) throw new Error(`upload failed (${put.status})`);
+        await uploadOne(key, file);
         done++;
       } catch (e) {
         els.uploadStatus.innerHTML = `<div class="up-row" style="color:#B4462F;">${esc(file.name)}: ${esc(e.message)}</div>`;

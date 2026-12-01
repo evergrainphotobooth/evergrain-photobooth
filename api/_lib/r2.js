@@ -154,6 +154,26 @@ export async function copy(srcKey, dstKey, { contentType, metadata, replace = fa
   return true;
 }
 
+// Set the bucket CORS policy so browsers on `origins` can PUT straight to R2
+// via presigned URLs (without it the preflight fails → "Failed to fetch").
+// Needs an R2 token with bucket-admin rights; object-only tokens get 403.
+export async function putBucketCors(origins, cfg = r2cfg()) {
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><CORSConfiguration><CORSRule>`
+    + origins.map((o) => `<AllowedOrigin>${esc(o)}</AllowedOrigin>`).join("")
+    + ["GET", "HEAD", "PUT"].map((m) => `<AllowedMethod>${m}</AllowedMethod>`).join("")
+    + `<AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds>`
+    + `</CORSRule></CORSConfiguration>`;
+  const body = Buffer.from(xml);
+  const r = await send(cfg, {
+    method: "PUT", path: `/${uriEncode(cfg.bucket)}`, query: { cors: "" },
+    headers: { "content-type": "application/xml", "content-md5": crypto.createHash("md5").update(body).digest("base64") },
+    body,
+  });
+  if (!r.ok) throw new Error(`R2 cors ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return true;
+}
+
 // Presigned PUT URL so the browser uploads large files straight to R2.
 export function presignPut(key, contentType = "application/octet-stream", expires = 900, cfg = r2cfg()) {
   const host = new URL(cfg.endpoint).host;
