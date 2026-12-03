@@ -19,8 +19,39 @@
   .asset-search { width:220px; max-width:100%; }
   .dropzone { display:block; border:2px dashed var(--line,#ddd6c9); border-radius:14px; padding:1.1rem; text-align:center; color:var(--gray-500); font-size:.88rem; margin-bottom:1rem; transition:.15s; cursor:pointer; }
   .dropzone.is-over { border-color:var(--brass,#a47a2a); background:var(--wash,#faf7f1); color:var(--gray-700); }
-  .asset-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:1rem; }
-  .asset { border:1px solid var(--line,#ece7df); border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+  .asset-view { display:flex; align-items:center; gap:.35rem; font-size:.8rem; color:var(--gray-600); white-space:nowrap; }
+  .asset-view .field__select { min-width:auto; width:auto; padding:.4rem 1.7rem .4rem .6rem; }
+  /* 5 across on desktop → 10 rows at a 50-item page; steps down on narrow screens. */
+  .asset-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; }
+  @media (max-width:1100px){ .asset-grid{ grid-template-columns:repeat(4,1fr);} }
+  @media (max-width:860px){ .asset-grid{ grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:620px){ .asset-grid{ grid-template-columns:repeat(2,1fr);} }
+  .asset { position:relative; border:1px solid var(--line,#ece7df); border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+  .asset.is-selected { border-color:var(--brass,#a47a2a); box-shadow:0 0 0 2px rgba(164,122,42,.35); }
+  .asset__pick { position:absolute; top:8px; left:8px; z-index:2; width:22px; height:22px; margin:0; cursor:pointer; accent-color:var(--brass,#a47a2a); background:rgba(255,255,255,.9); border-radius:5px; }
+
+  /* Folder rename row */
+  .asset-folder-edit { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; background:var(--wash,#faf7f1); border:1px solid var(--line,#ece7df); border-radius:10px; padding:.6rem .8rem; margin-bottom:1rem; font-size:.84rem; color:var(--gray-700); }
+  .asset-folder-edit .field__input { width:auto; min-width:200px; padding:.4rem .6rem; }
+  .asset-folder-edit code { background:#fff; border:1px solid var(--line,#ece7df); padding:.1rem .4rem; border-radius:5px; }
+
+  /* Bulk action bar (appears when images are selected) */
+  .asset-bulkbar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; background:var(--evergreen,#1F4332); color:#fff; border-radius:10px; padding:.6rem .85rem; margin-bottom:1rem; font-size:.85rem; }
+  .asset-bulkbar .field__input { width:auto; min-width:210px; padding:.4rem .6rem; background:#fff; color:var(--char,#1a1410); }
+  .asset-bulkbar__count { font-weight:600; }
+  .asset-bulkbar__spacer { flex:1; }
+  .asset-bulkbar .btn--ghost { color:#fff; border-color:rgba(255,255,255,.5); }
+  .asset-bulkbar__status { font-size:.8rem; color:#D9C9A8; }
+
+  /* Pagination */
+  .asset-pager { display:flex; align-items:center; justify-content:center; gap:.8rem; margin-top:1.25rem; flex-wrap:wrap; }
+  .asset-pager__pages { display:flex; gap:.25rem; align-items:center; }
+  .asset-pager__btn { font:inherit; font-size:.82rem; min-width:34px; height:34px; padding:0 .55rem; border:1px solid var(--line,#ddd6c9); background:#fff; color:var(--gray-700); border-radius:8px; cursor:pointer; }
+  .asset-pager__btn:hover:not(:disabled){ border-color:var(--brass,#a47a2a); color:var(--brass,#a47a2a); }
+  .asset-pager__btn.is-on { background:var(--evergreen,#1F4332); color:#fff; border-color:var(--evergreen,#1F4332); }
+  .asset-pager__btn:disabled { opacity:.4; cursor:default; }
+  .asset-pager__ellipsis { color:var(--gray-400); padding:0 .15rem; }
+  .asset-pager__info { font-size:.8rem; color:var(--gray-500); }
   .asset__thumb { height:130px; background:var(--wash,#f3efe8); display:grid; place-items:center; overflow:hidden; position:relative; }
   .asset__thumb.is-zoomable { cursor:zoom-in; }
   .asset__thumb img, .asset__thumb video { width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s ease; }
@@ -70,11 +101,40 @@
         <p style="margin:.15rem 0 0; font-size:.85rem; color:var(--gray-500);">Files in your Cloudflare R2 bucket <span data-bucket-label></span></p>
       </div>
       <div class="asset-toolbar">
+        <label class="asset-view">View
+          <select class="field__select" data-page-size>
+            <option value="20">20</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+          </select>
+        </label>
         <select class="field__select" data-folder-filter style="padding:.4rem .6rem;"><option value="">All folders</option></select>
+        <button type="button" class="btn btn--ghost btn--sm" data-folder-rename disabled>Rename folder</button>
         <input class="field__input asset-search" type="search" placeholder="Search files…" data-search />
         <button type="button" class="btn btn--ghost btn--sm" data-refresh>Refresh</button>
       </div>
     </div>
+
+    <!-- Rename folder inline editor -->
+    <div class="asset-folder-edit" data-folder-edit hidden>
+      <span>Rename folder <code data-fe-old></code> →</span>
+      <input class="field__input" data-fe-new type="text" placeholder="new/folder/path" />
+      <button type="button" class="btn btn--primary btn--sm" data-fe-save>Rename</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-fe-cancel>Cancel</button>
+      <span class="asset-bulkbar__status" data-fe-status style="color:var(--gray-500);"></span>
+    </div>
+
+    <!-- Bulk move bar -->
+    <div class="asset-bulkbar" data-bulkbar hidden>
+      <span class="asset-bulkbar__count" data-bulk-count>0 selected</span>
+      <input class="field__input" data-move-folder type="text" list="asset-folder-list" placeholder="Move to folder, e.g. images/gallery" />
+      <button type="button" class="btn btn--primary btn--sm" data-move-go>Move</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-bulk-clear>Clear</button>
+      <span class="asset-bulkbar__spacer"></span>
+      <span class="asset-bulkbar__status" data-bulk-status></span>
+    </div>
+    <datalist id="asset-folder-list"></datalist>
 
     <label class="dropzone" data-dropzone>
       <input type="file" multiple hidden data-file-input />
@@ -88,6 +148,8 @@
     <div data-assets>
       <div class="empty-state"><span class="loading"></span></div>
     </div>
+
+    <div class="asset-pager" data-pager hidden></div>
   </div>
 
 </div>
@@ -144,8 +206,15 @@
     assets: $("[data-assets]"), folderFilter: $("[data-folder-filter]"), search: $("[data-search]"),
     bucket: $("[data-bucket-label]"), dropzone: $("[data-dropzone]"), fileInput: $("[data-file-input]"),
     uploadFolder: $("[data-upload-folder]"), uploadStatus: $("[data-upload-status]"),
+    pageSize: $("[data-page-size]"), pager: $("[data-pager]"), folderList: $("#asset-folder-list"),
+    bulkbar: $("[data-bulkbar]"), bulkCount: $("[data-bulk-count]"), bulkStatus: $("[data-bulk-status]"),
+    moveFolder: $("[data-move-folder]"), folderRename: $("[data-folder-rename]"),
+    folderEdit: $("[data-folder-edit]"), feOld: $("[data-fe-old]"), feNew: $("[data-fe-new]"), feStatus: $("[data-fe-status]"),
   };
   let ITEMS = [];
+  let page = 1;
+  let pageSize = 50;
+  const selected = new Set();
 
   /* ---------- load + render ---------- */
   async function load() {
@@ -154,7 +223,10 @@
       const d = await call({ action:"assets-list" });
       ITEMS = d.items || [];
       els.bucket.textContent = d.publicBase ? `· ${new URL(d.publicBase).host}` : "";
+      selected.clear();
+      page = 1;
       buildFolderFilter();
+      updateBulkBar();
       render();
     } catch (e) {
       if (/not configured/i.test(e.message)) {
@@ -177,7 +249,12 @@
     const folders = [...new Set(ITEMS.map(i => i.folder).filter(Boolean))].sort();
     const cur = els.folderFilter.value;
     els.folderFilter.innerHTML = `<option value="">All folders</option>` + folders.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
-    els.folderFilter.value = cur;
+    els.folderFilter.value = folders.includes(cur) ? cur : "";
+    els.folderList.innerHTML = folders.map(f => `<option value="${esc(f)}"></option>`).join("");
+    updateRenameBtn();
+  }
+  function updateRenameBtn() {
+    els.folderRename.disabled = !els.folderFilter.value;
   }
 
   function filtered() {
@@ -195,9 +272,18 @@
 
   function render() {
     const list = filtered();
-    if (!list.length) { els.assets.innerHTML = `<div class="empty-state"><h3>No files${ITEMS.length?" match":""}.</h3><p>Upload some above${ITEMS.length?", or clear the filter":""}.</p></div>`; return; }
-    els.assets.innerHTML = `<div class="asset-grid">` + list.map(i => `
-      <div class="asset" data-key="${esc(i.key)}">
+    if (!list.length) {
+      els.assets.innerHTML = `<div class="empty-state"><h3>No files${ITEMS.length?" match":""}.</h3><p>Upload some above${ITEMS.length?", or clear the filter":""}.</p></div>`;
+      els.pager.hidden = true;
+      return;
+    }
+    const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+    if (page > totalPages) page = totalPages;
+    const start = (page - 1) * pageSize;
+    const pageItems = list.slice(start, start + pageSize);
+    els.assets.innerHTML = `<div class="asset-grid">` + pageItems.map(i => `
+      <div class="asset${selected.has(i.key)?' is-selected':''}" data-key="${esc(i.key)}">
+        <input type="checkbox" class="asset__pick" data-pick="${esc(i.key)}"${selected.has(i.key)?' checked':''} aria-label="Select ${esc(i.name)}" />
         <div class="asset__thumb${isZoomable(i)?' is-zoomable':''}"${isZoomable(i)?` data-zoom="${esc(i.key)}"`:''}>${thumb(i)}</div>
         <div class="asset__body">
           <div class="asset__name" title="${esc(i.key)}">${esc(i.name)}</div>
@@ -215,10 +301,122 @@
     els.assets.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEdit(b.getAttribute("data-edit"))));
     els.assets.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => confirmDelete(b.getAttribute("data-del"))));
     els.assets.querySelectorAll("[data-zoom]").forEach(t => t.addEventListener("click", () => openLightbox(t.getAttribute("data-zoom"))));
+    els.assets.querySelectorAll("[data-pick]").forEach(cb => cb.addEventListener("change", () => {
+      const key = cb.getAttribute("data-pick");
+      if (cb.checked) selected.add(key); else selected.delete(key);
+      cb.closest(".asset")?.classList.toggle("is-selected", cb.checked);
+      updateBulkBar();
+    }));
+    renderPager(list.length, totalPages, start, pageItems.length);
   }
 
-  els.folderFilter.addEventListener("change", render);
-  els.search.addEventListener("input", render);
+  /* ---------- pagination ---------- */
+  function renderPager(total, totalPages, start, shown) {
+    els.pager.hidden = false;
+    if (totalPages <= 1) {
+      els.pager.innerHTML = `<span class="asset-pager__info">${total} file${total===1?"":"s"}</span>`;
+      return;
+    }
+    const nums = pageNumbers(page, totalPages);
+    els.pager.innerHTML = `
+      <button type="button" class="asset-pager__btn" data-pg="prev"${page===1?" disabled":""} aria-label="Previous page">‹</button>
+      <span class="asset-pager__pages">${nums.map(n => n === "…"
+        ? `<span class="asset-pager__ellipsis">…</span>`
+        : `<button type="button" class="asset-pager__btn${n===page?" is-on":""}" data-pg="${n}">${n}</button>`).join("")}</span>
+      <button type="button" class="asset-pager__btn" data-pg="next"${page===totalPages?" disabled":""} aria-label="Next page">›</button>
+      <span class="asset-pager__info">${start+1}–${start+shown} of ${total}</span>`;
+    els.pager.querySelectorAll("[data-pg]").forEach(b => b.addEventListener("click", () => {
+      const v = b.getAttribute("data-pg");
+      if (v === "prev") page = Math.max(1, page - 1);
+      else if (v === "next") page = Math.min(totalPages, page + 1);
+      else page = +v;
+      render();
+      els.assets.scrollIntoView({ behavior:"smooth", block:"start" });
+    }));
+  }
+  // Condensed page list: 1 … (p-1) p (p+1) … last
+  function pageNumbers(cur, total) {
+    const want = [...new Set([1, 2, total - 1, total, cur - 1, cur, cur + 1])].filter(n => n >= 1 && n <= total).sort((a,b) => a - b);
+    const res = []; let prev = 0;
+    for (const n of want) { if (n - prev > 1) res.push("…"); res.push(n); prev = n; }
+    return res;
+  }
+
+  /* ---------- selection → bulk move / rename folders ---------- */
+  const cleanFolder = (s) => String(s).trim().replace(/^\/+|\/+$/g, "");
+  const baseOf = (k) => k.split("/").pop();
+
+  function updateBulkBar() {
+    const n = selected.size;
+    els.bulkbar.hidden = n === 0;
+    els.bulkCount.textContent = `${n} selected`;
+    if (!n) els.bulkStatus.textContent = "";
+  }
+
+  // Rename each key into targetFolder (copy+delete via assets-rename).
+  async function moveKeys(keys, targetFolder, onProgress) {
+    const tf = cleanFolder(targetFolder);
+    let dn = 0, fail = 0, skip = 0;
+    for (const key of keys) {
+      const newKey = (tf ? tf + "/" : "") + baseOf(key);
+      if (newKey === key) { skip++; onProgress && onProgress(dn + fail + skip, keys.length); continue; }
+      try { await call({ action:"assets-rename", key, newKey }); dn++; }
+      catch { fail++; }
+      onProgress && onProgress(dn + fail + skip, keys.length);
+    }
+    return { dn, fail, skip };
+  }
+
+  $("[data-move-go]").addEventListener("click", async () => {
+    const keys = [...selected];
+    if (!keys.length) return;
+    const target = els.moveFolder.value;
+    if (!cleanFolder(target) && !confirm("No folder entered — move the selected file(s) to the bucket root?")) return;
+    const goBtn = $("[data-move-go]"); goBtn.disabled = true;
+    try {
+      const r = await moveKeys(keys, target, (d,t) => { els.bulkStatus.textContent = `Moving ${d}/${t}…`; });
+      els.bulkStatus.textContent = "Syncing site…";
+      try { await call({ action:"assets-sync-site" }); } catch {}
+      els.bulkStatus.textContent = `Moved ${r.dn}${r.fail?` · ${r.fail} failed`:""}${r.skip?` · ${r.skip} already there`:""}.`;
+      await load();
+    } catch (e) { els.bulkStatus.textContent = e.message || "Move failed"; }
+    finally { goBtn.disabled = false; }
+  });
+  $("[data-bulk-clear]").addEventListener("click", () => { selected.clear(); updateBulkBar(); render(); });
+
+  /* ---------- rename a whole folder ---------- */
+  els.folderRename.addEventListener("click", () => {
+    const f = els.folderFilter.value;
+    if (!f) return;
+    els.feOld.textContent = f;
+    els.feNew.value = f;
+    els.feStatus.textContent = "";
+    els.folderEdit.hidden = false;
+    els.feNew.focus();
+    els.feNew.select();
+  });
+  $("[data-fe-cancel]").addEventListener("click", () => { els.folderEdit.hidden = true; });
+  $("[data-fe-save]").addEventListener("click", async () => {
+    const oldF = els.feOld.textContent;
+    const newF = cleanFolder(els.feNew.value);
+    if (!newF || newF === oldF) { els.folderEdit.hidden = true; return; }
+    const keys = ITEMS.filter(i => i.folder === oldF).map(i => i.key);
+    const saveBtn = $("[data-fe-save]"); saveBtn.disabled = true;
+    try {
+      const r = await moveKeys(keys, newF, (d,t) => { els.feStatus.textContent = `Moving ${d}/${t}…`; });
+      els.feStatus.textContent = "Syncing site…";
+      try { await call({ action:"assets-sync-site" }); } catch {}
+      els.folderEdit.hidden = true;
+      await load();
+      els.folderFilter.value = newF; updateRenameBtn(); page = 1; render();
+      els.uploadStatus.innerHTML = `<div class="up-row" style="color:#2F7A4F;">Renamed folder to <code>${esc(newF)}</code> — ${r.dn} file${r.dn===1?"":"s"} moved.</div>`;
+    } catch (e) { els.feStatus.textContent = e.message || "Rename failed"; }
+    finally { saveBtn.disabled = false; }
+  });
+
+  els.pageSize.addEventListener("change", () => { pageSize = +els.pageSize.value || 50; page = 1; render(); });
+  els.folderFilter.addEventListener("change", () => { page = 1; updateRenameBtn(); els.folderEdit.hidden = true; render(); });
+  els.search.addEventListener("input", () => { page = 1; render(); });
   $("[data-refresh]").addEventListener("click", load);
 
   /* ---------- upload (presigned PUT straight to R2) ---------- */
