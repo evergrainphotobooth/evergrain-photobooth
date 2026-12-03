@@ -737,87 +737,64 @@ a.area-pill:hover {
   position: relative;
   padding-block: clamp(6rem, 12vw, 9rem) clamp(4rem, 6vw, 6rem);
 }
-.booth-spec {
+/* ---- "What's inside" — Apple-style spec card grid ---- */
+.spec-head { max-width: 58ch; }
+.spec-head .display { margin-bottom: var(--space-sm); }
+.spec-head__lede {
+  font-size: 1.05rem;
+  color: var(--bark);
+  margin: 0;
+  max-width: 54ch;
+}
+.spec-cards {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-md);
-  align-items: start;
-  padding-block: var(--space-md);
-  border-bottom: 1px solid rgba(92, 74, 53, 0.15);
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
-.booth-spec:last-child { border-bottom: 0; }
-.booth-spec__number {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+@media (min-width: 620px) {
+  .spec-cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 920px) {
+  .spec-cards { grid-template-columns: repeat(3, 1fr); }
+}
+.spec-card {
+  background: #FBF7EF;
+  border: 1px solid rgba(92, 74, 53, 0.08);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 2.5vw, 2rem);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
+}
+.spec-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+.spec-card__icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(164, 122, 42, 0.12);
   color: var(--brass);
-  min-width: 2.5rem;
-  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-md);
 }
-.booth-spec__title {
+.spec-card__icon { width: 26px; height: 26px; }
+.spec-card__title {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
+  color: var(--evergreen);
   margin: 0 0 var(--space-xs);
 }
-.booth-spec__copy {
+.spec-card__copy {
   font-size: 0.95rem;
   color: var(--bark);
   margin: 0;
-  max-width: 56ch;
-}
-
-/* ---- Spec accordion: header stays visible, body collapses ----
-   Opens on hover (CSS) or click (JS toggles .is-open to pin it). */
-.booth-spec__main { min-width: 0; }
-.booth-spec__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.booth-spec__header .booth-spec__title { margin: 0; }
-.booth-spec__chevron {
-  flex: none;
-  color: var(--brass);
-  transition: transform var(--dur-med) var(--ease-out);
-}
-.booth-spec__panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-med) var(--ease-out);
-}
-.booth-spec__panel-inner {
-  overflow: hidden;
-  min-height: 0;
-  padding-top: 0;
-  transition: padding-top var(--dur-med) var(--ease-out);
-}
-.booth-spec:hover .booth-spec__panel,
-.booth-spec.is-open .booth-spec__panel {
-  grid-template-rows: 1fr;
-}
-.booth-spec:hover .booth-spec__panel-inner,
-.booth-spec.is-open .booth-spec__panel-inner {
-  padding-top: var(--space-xs);
-}
-.booth-spec:hover .booth-spec__chevron,
-.booth-spec.is-open .booth-spec__chevron {
-  transform: rotate(180deg);
-}
-.booth-spec__header:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 3px;
+  max-width: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .booth-spec__panel,
-  .booth-spec__chevron { transition: none; }
+  .spec-card { transition: none; }
 }
 
 .booth-image-frame {
