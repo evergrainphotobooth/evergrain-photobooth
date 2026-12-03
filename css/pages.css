@@ -231,6 +231,18 @@
   color: var(--brass-light);
 }
 
+/* Homepage intro: center the stacked copy, photo, button and
+   differentiators on narrow screens (the split collapses below 900px). */
+@media (max-width: 899px) {
+  .section--evergreen .split { text-align: center; }
+  .section--evergreen .split .btn { margin-inline: auto; }
+  .section--evergreen .intro__photo { display: inline-block; }
+}
+@media (max-width: 639px) {
+  .why-us { text-align: center; }
+  .why-us__item { justify-content: center; }
+}
+
 /* ---------- Homepage "Pricing Snapshot" ---------- */
 .pricing-snap {
   display: flex;
@@ -970,6 +982,10 @@ a.area-pill:hover {
     grid-template-columns: 1fr;
     gap: clamp(2.5rem, 10vw, 4rem);
   }
+  /* Center the intro copy, list and button on narrow screens. */
+  .specializing__intro { text-align: center; }
+  .specializing__list { align-items: center; }
+  .specializing__intro .btn { margin-inline: auto; }
   .specializing__media {
     max-width: 520px;
     margin-inline: auto;
