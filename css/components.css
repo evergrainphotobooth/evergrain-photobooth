@@ -667,6 +667,20 @@ body.nav-open::before { opacity: 1; pointer-events: auto; }
 }
 .form__textarea { resize: vertical; min-height: 140px; }
 
+/* Custom dropdown chevron so the arrow has consistent right padding across
+   browsers (native arrows sit flush to the edge). Scoped to real <select>
+   elements so the time-picker button (.form__select) keeps its own styling. */
+select.form__select {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c4a35' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  background-size: 13px 13px;
+  padding-right: 2.9rem;
+}
+
 .form__hint {
   font-size: 0.85rem;
   color: var(--bark);

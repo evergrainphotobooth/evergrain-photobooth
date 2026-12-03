@@ -290,6 +290,20 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 0 0 3px rgba(164, 122, 42, 0.15);
 }
 .field__textarea { resize: vertical; min-height: 100px; }
+
+/* Custom dropdown chevron with consistent right padding (native select arrows
+   sit flush to the edge). Applies to every CMS <select>. Compact selects that
+   set a smaller padding-right keep enough room for the arrow. */
+select.field__select {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6256' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 12px 12px;
+  padding-right: 2.4rem;
+}
 .form-error {
   padding: 0.75rem 1rem;
   background: rgba(180, 60, 50, 0.08);
