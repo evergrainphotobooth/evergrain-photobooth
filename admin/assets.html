@@ -22,7 +22,24 @@
   .asset-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:1rem; }
   .asset { border:1px solid var(--line,#ece7df); border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
   .asset__thumb { height:130px; background:var(--wash,#f3efe8); display:grid; place-items:center; overflow:hidden; position:relative; }
-  .asset__thumb img, .asset__thumb video { width:100%; height:100%; object-fit:cover; display:block; }
+  .asset__thumb.is-zoomable { cursor:zoom-in; }
+  .asset__thumb img, .asset__thumb video { width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s ease; }
+  .asset__thumb.is-zoomable:hover img, .asset__thumb.is-zoomable:hover video { transform:scale(1.06); }
+  .asset__thumb.is-zoomable::after { content:""; position:absolute; inset:0; background:rgba(0,0,0,0); transition:background .2s ease; pointer-events:none; }
+  .asset__thumb.is-zoomable:hover::after { background:rgba(0,0,0,.14); }
+  .asset__zoom { position:absolute; bottom:6px; right:6px; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:.9rem; opacity:0; transform:scale(.8); transition:.2s ease; pointer-events:none; }
+  .asset__thumb.is-zoomable:hover .asset__zoom { opacity:1; transform:scale(1); }
+  /* lightbox */
+  .lightbox { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:2.5rem; background:rgba(28,26,22,.82); backdrop-filter:blur(3px); opacity:0; transition:opacity .18s ease; }
+  .lightbox.is-open { display:flex; opacity:1; }
+  .lightbox__stage { max-width:min(1100px,92vw); max-height:84vh; display:flex; flex-direction:column; gap:.75rem; align-items:center; }
+  .lightbox__media { max-width:100%; max-height:74vh; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.45); background:#fff; object-fit:contain; }
+  .lightbox__bar { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; justify-content:center; color:#f3efe8; font-size:.85rem; }
+  .lightbox__name { font-weight:600; word-break:break-word; }
+  .lightbox__meta { color:#c9c2b4; }
+  .lightbox__close { position:absolute; top:18px; right:22px; width:40px; height:40px; border:0; border-radius:50%; background:rgba(255,255,255,.12); color:#fff; font-size:1.5rem; line-height:1; cursor:pointer; transition:background .15s ease; }
+  .lightbox__close:hover { background:rgba(255,255,255,.25); }
+  .lightbox .btn { --fg:#1c1a16; }
   .asset__icon { font-size:2rem; color:var(--gray-400,#b5ad9f); }
   .asset__type { position:absolute; top:6px; left:6px; font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:rgba(0,0,0,.55); color:#fff; border-radius:5px; padding:.1rem .4rem; }
   .asset__body { padding:.6rem .7rem; display:flex; flex-direction:column; gap:.3rem; flex:1; }
@@ -97,6 +114,20 @@
   </div>
 </div>
 
+<!-- Lightbox / preview -->
+<div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Asset preview">
+  <button type="button" class="lightbox__close" data-lightbox-close aria-label="Close preview">×</button>
+  <div class="lightbox__stage">
+    <div data-lightbox-media></div>
+    <div class="lightbox__bar">
+      <span class="lightbox__name" data-lightbox-name></span>
+      <span class="lightbox__meta" data-lightbox-meta></span>
+      <button type="button" class="btn btn--ghost btn--sm" data-lightbox-copy>Copy URL</button>
+      <a class="btn btn--ghost btn--sm" data-lightbox-open target="_blank" rel="noopener">Open ↗</a>
+    </div>
+  </div>
+</div>
+
 <script>
   const API = "/api/admin/upload-image";
   const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -154,18 +185,20 @@
     return ITEMS.filter(i => (!f || i.folder === f) && (!q || i.key.toLowerCase().includes(q)));
   }
 
+  const ZOOM = `<span class="asset__zoom" aria-hidden="true">⤢</span>`;
   function thumb(i) {
-    if (i.type === "image") return `<img src="${esc(i.url)}" alt="" loading="lazy" />`;
-    if (i.type === "video") return `<video src="${esc(i.url)}" muted preload="metadata"></video><span class="asset__type">video</span>`;
+    if (i.type === "image") return `<img src="${esc(i.url)}" alt="" loading="lazy" />${ZOOM}`;
+    if (i.type === "video") return `<video src="${esc(i.url)}" muted preload="metadata"></video><span class="asset__type">video</span>${ZOOM}`;
     return `<span class="asset__icon">📄</span><span class="asset__type">${esc((i.name.split(".").pop()||"file"))}</span>`;
   }
+  const isZoomable = (i) => i.type === "image" || i.type === "video";
 
   function render() {
     const list = filtered();
     if (!list.length) { els.assets.innerHTML = `<div class="empty-state"><h3>No files${ITEMS.length?" match":""}.</h3><p>Upload some above${ITEMS.length?", or clear the filter":""}.</p></div>`; return; }
     els.assets.innerHTML = `<div class="asset-grid">` + list.map(i => `
       <div class="asset" data-key="${esc(i.key)}">
-        <div class="asset__thumb">${thumb(i)}</div>
+        <div class="asset__thumb${isZoomable(i)?' is-zoomable':''}"${isZoomable(i)?` data-zoom="${esc(i.key)}"`:''}>${thumb(i)}</div>
         <div class="asset__body">
           <div class="asset__name" title="${esc(i.key)}">${esc(i.name)}</div>
           <div class="asset__meta">${esc(i.folder || "root")} · ${fmtSize(i.size)}</div>
@@ -181,6 +214,7 @@
     }));
     els.assets.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEdit(b.getAttribute("data-edit"))));
     els.assets.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => confirmDelete(b.getAttribute("data-del"))));
+    els.assets.querySelectorAll("[data-zoom]").forEach(t => t.addEventListener("click", () => openLightbox(t.getAttribute("data-zoom"))));
   }
 
   els.folderFilter.addEventListener("change", render);
@@ -296,7 +330,30 @@
   function closeDrawer(){ drawer.classList.remove("is-open"); overlay.classList.remove("is-open"); drawer.setAttribute("aria-hidden","true"); }
   $("[data-drawer-close]").addEventListener("click", closeDrawer);
   overlay.addEventListener("click", closeDrawer);
-  document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+  /* ---------- lightbox (bigger preview on thumbnail click) ---------- */
+  const lb = $("[data-lightbox]"), lbMedia = $("[data-lightbox-media]"),
+        lbName = $("[data-lightbox-name]"), lbMeta = $("[data-lightbox-meta]"),
+        lbCopy = $("[data-lightbox-copy]"), lbOpen = $("[data-lightbox-open]");
+  function openLightbox(key) {
+    const i = ITEMS.find(x => x.key === key);
+    if (!i) return;
+    lbMedia.innerHTML = i.type === "video"
+      ? `<video class="lightbox__media" src="${esc(i.url)}" controls autoplay muted loop playsinline></video>`
+      : `<img class="lightbox__media" src="${esc(i.url)}" alt="${esc(i.name)}" />`;
+    lbName.textContent = i.name;
+    lbMeta.textContent = `${i.folder || "root"} · ${fmtSize(i.size)}`;
+    lbOpen.href = i.url;
+    lbCopy.onclick = async () => {
+      try { await navigator.clipboard.writeText(i.url); lbCopy.textContent = "Copied ✓"; setTimeout(()=>lbCopy.textContent="Copy URL",1200); } catch {}
+    };
+    lb.classList.add("is-open");
+  }
+  function closeLightbox() { lb.classList.remove("is-open"); lbMedia.innerHTML = ""; }
+  $("[data-lightbox-close]").addEventListener("click", closeLightbox);
+  lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+
+  document.addEventListener("keydown", e => { if (e.key==="Escape") { closeLightbox(); closeDrawer(); } });
 
   async function openEdit(key) {
     drawer.classList.add("is-open"); overlay.classList.add("is-open"); drawer.setAttribute("aria-hidden","false");
