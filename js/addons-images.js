@@ -60,7 +60,14 @@
     const media = document.createElement("figure");
     media.className = "addon__media";
     const img = document.createElement("img");
+    // Pre-generated thumbnail first; fall back to the full-size image if a
+    // thumb hasn't been generated yet (e.g. a just-uploaded CMS image).
+    const full = `${R2}/images/add-ons/${encodeURIComponent(name)}`;
     img.src = thumb(name);
+    img.addEventListener("error", function onErr() {
+      img.removeEventListener("error", onErr);
+      if (img.src !== full) img.src = full;
+    });
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";

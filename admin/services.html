@@ -74,6 +74,53 @@
   .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
   .field-pair--tight { grid-template-columns: 1.5fr 0.6fr 0.6fr; }
   @media (max-width: 700px) { .field-pair, .field-pair--tight { grid-template-columns: 1fr; } }
+
+  /* Per-add-on image control */
+  .addon-img { display:flex; gap:0.85rem; align-items:center; margin-top:0.85rem; padding-top:0.85rem; border-top:1px dashed var(--gray-200); }
+  .addon-img__preview {
+    flex:0 0 auto; width:76px; height:76px; border-radius:8px; overflow:hidden;
+    background:#fff; border:1px solid var(--gray-200); display:grid; place-items:center;
+  }
+  .addon-img__preview img { width:100%; height:100%; object-fit:contain; display:block; }
+  .addon-img__empty { font-size:0.62rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--gray-400); text-align:center; line-height:1.3; padding:0 0.3rem; }
+  .addon-img__ctrls { min-width:0; flex:1; }
+  .addon-img__label { font-family:var(--font-eyebrow); font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gray-500); margin-bottom:0.4rem; }
+  .addon-img__buttons { display:flex; gap:0.4rem; flex-wrap:wrap; }
+  .addon-img__name { font-size:0.78rem; color:var(--gray-600); margin-top:0.4rem; word-break:break-all; }
+  .addon-img__name code { background:var(--gray-100); padding:0.05rem 0.3rem; border-radius:4px; }
+  .img-btn {
+    font:inherit; font-size:0.78rem; border:1px solid var(--gray-300); background:#fff; color:var(--gray-700);
+    border-radius:7px; padding:0.35rem 0.7rem; cursor:pointer; transition:border-color 150ms, color 150ms;
+  }
+  .img-btn:hover { border-color:var(--evergreen); color:var(--evergreen); }
+  .img-btn--danger:hover { border-color:#B4462F; color:#B4462F; }
+
+  /* Image picker modal (mirror of the gallery CMS picker) */
+  .g-picker { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:1.5rem; background:rgba(20,17,13,.55); }
+  .g-picker.is-open { display:flex; }
+  .g-picker__panel { background:#fff; border-radius:16px; width:min(860px,96vw); max-height:88vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.3); }
+  .g-picker__head { display:flex; align-items:center; gap:1rem; padding:1rem 1.2rem; border-bottom:1px solid var(--gray-200); }
+  .g-picker__title { font-family:var(--font-display); font-size:1.05rem; color:var(--evergreen); margin:0 0.5rem 0 0; }
+  .g-tabs { display:inline-flex; gap:.3rem; }
+  .g-tab { font:inherit; font-size:.85rem; padding:.45rem .8rem; border:1px solid var(--gray-300); background:#fff; border-radius:8px; cursor:pointer; color:var(--gray-700); }
+  .g-tab.is-on { background:var(--char,#1a1410); color:#fff; border-color:var(--char,#1a1410); }
+  .g-picker__close { margin-left:auto; border:0; background:transparent; font-size:1.5rem; cursor:pointer; color:var(--gray-500); }
+  .g-picker__body { padding:1.1rem 1.2rem; overflow:auto; }
+  .g-picker__foot { padding:.9rem 1.2rem; border-top:1px solid var(--gray-200); display:flex; align-items:center; gap:.8rem; justify-content:flex-end; }
+  .g-drop { display:block; border:2px dashed var(--gray-300); border-radius:12px; padding:1.75rem 1.5rem; text-align:center; color:var(--gray-600); cursor:pointer; line-height:1.7; }
+  .g-drop.is-over { border-color:var(--brass,#a47a2a); background:var(--wash,#faf7f1); }
+  .g-pick-controls { display:flex; gap:.6rem; margin-bottom:.9rem; flex-wrap:wrap; }
+  .g-pick-controls .field__select, .g-pick-controls .field__input { width:auto; padding:.45rem .6rem; margin:0; }
+  .g-pick-controls .field__select { padding-right:1.9rem; }
+  .g-pick-controls .field__input { min-width:200px; }
+  .g-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:.6rem; }
+  .g-pick { position:relative; border:2px solid transparent; border-radius:9px; overflow:hidden; cursor:pointer; background:#ece2d0; aspect-ratio:1; }
+  .g-pick img { width:100%; height:100%; object-fit:cover; display:block; }
+  .g-pick.is-sel { border-color:var(--brass,#a47a2a); }
+  .g-pick__check { position:absolute; top:5px; right:5px; width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.85); display:grid; place-items:center; font-size:.7rem; color:#1a1410; }
+  .g-pick.is-sel .g-pick__check { background:var(--brass,#a47a2a); color:#fff; }
+  .g-pick__name { position:absolute; left:0; right:0; bottom:0; font-size:.62rem; color:#fff; background:rgba(0,0,0,.5); padding:.15rem .3rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .g-status { font-size:.82rem; color:var(--gray-600); }
 </style>
 </head>
 <body>
@@ -128,6 +175,45 @@
 
 </div>
 
+<!-- Add-on image picker -->
+<div class="g-picker" data-img-picker role="dialog" aria-modal="true" aria-label="Add-on image">
+  <div class="g-picker__panel">
+    <div class="g-picker__head">
+      <h3 class="g-picker__title" data-img-picker-title>Add-on image</h3>
+      <div class="g-tabs">
+        <button type="button" class="g-tab is-on" data-img-tab="upload">Upload new</button>
+        <button type="button" class="g-tab" data-img-tab="bucket">Choose from bucket</button>
+      </div>
+      <button type="button" class="g-picker__close" data-img-picker-close aria-label="Close">&times;</button>
+    </div>
+    <div class="g-picker__body">
+      <!-- Upload tab -->
+      <div data-img-tab-panel="upload">
+        <label class="g-drop" data-img-drop>
+          <input type="file" accept="image/*" hidden data-img-file-input />
+          <strong>Drop an image here</strong> or click to upload.<br>
+          <span class="text-meta">It goes straight into <code>images/add-ons/</code> and becomes this add-on's card image.</span>
+          <div data-img-upload-status style="margin-top:.6rem;"></div>
+        </label>
+      </div>
+      <!-- Bucket tab -->
+      <div data-img-tab-panel="bucket" hidden>
+        <div class="g-pick-controls">
+          <select class="field__select" data-img-pick-folder><option value="">All folders</option></select>
+          <input class="field__input" type="search" placeholder="Search filename…" data-img-pick-search />
+          <button type="button" class="btn btn--ghost btn--sm" data-img-pick-refresh>Refresh</button>
+        </div>
+        <div class="g-grid" data-img-pick-grid><div class="empty-state"><span class="loading"></span></div></div>
+      </div>
+    </div>
+    <div class="g-picker__foot">
+      <span class="g-status" data-img-pick-count></span>
+      <button type="button" class="btn btn--ghost btn--sm" data-img-picker-cancel>Cancel</button>
+      <button type="button" class="btn btn--primary btn--sm" data-img-pick-use disabled>Use selected image</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* =========================================================
    State + render
@@ -140,6 +226,22 @@ const cancelBtn  = () => document.querySelector("[data-cancel]");
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slug = (s) => String(s).toLowerCase().replace(/[^\w]+/g, "-").replace(/(^-|-$)/g, "");
+
+/* ---------- R2 / add-on image helpers ---------- */
+const R2 = "https://pub-09ff8dfde6ef4e79bf4d6b9a00d6737d.r2.dev";
+const ADDONS_PREFIX = "images/add-ons/";
+const THUMBS_ADDONS = "thumbs/addons/";
+const ASSETS_API = "/api/admin/upload-image";
+const baseOf = (key) => key.split("/").pop();
+const encKey = (key) => key.split("/").map(encodeURIComponent).join("/");
+const addonThumb = (name) => `${R2}/${THUMBS_ADDONS}${encodeURIComponent(name)}`;
+const addonFull = (name) => `${R2}/${ADDONS_PREFIX}${encodeURIComponent(name)}`;
+const assetsCall = async (body) => {
+  const r = await fetch(ASSETS_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+  return d;
+};
 
 /* ---------- Load ---------- */
 async function load() {
@@ -336,8 +438,32 @@ function renderAddonEditor(cIdx, aIdx, a) {
         <label>Description</label>
         <input type="text" data-addon-desc="${cIdx}-${aIdx}" value="${esc(a.description)}" />
       </div>
+      ${renderAddonImage(cIdx, aIdx, a)}
     </div>
   `;
+}
+
+/* Per-add-on image uploader (connected to the R2 bucket). The image is
+   optional: add-ons without one still show this control so the user can
+   add an image later, and it slots into the public card automatically. */
+function renderAddonImage(cIdx, aIdx, a) {
+  const key = `${cIdx}-${aIdx}`;
+  const has = !!a.image;
+  const preview = has
+    ? `<img src="${esc(addonThumb(a.image))}" onerror="this.onerror=null;this.src='${esc(addonFull(a.image))}'" alt="" />`
+    : `<span class="addon-img__empty">No image</span>`;
+  return `
+      <div class="addon-img" data-addon-img="${key}">
+        <div class="addon-img__preview">${preview}</div>
+        <div class="addon-img__ctrls">
+          <div class="addon-img__label">Card image <span style="text-transform:none;letter-spacing:0;color:var(--gray-400);font-weight:400;">(optional)</span></div>
+          <div class="addon-img__buttons">
+            <button type="button" class="img-btn" data-addon-img-choose="${key}">${has ? "Replace image" : "Add image"}</button>
+            ${has ? `<button type="button" class="img-btn img-btn--danger" data-addon-img-remove="${key}">Remove</button>` : ""}
+          </div>
+          <div class="addon-img__name">${has ? `<code>${esc(a.image)}</code>` : "Uploads go to <code>images/add-ons/</code> and slot into this card on the public page."}</div>
+        </div>
+      </div>`;
 }
 
 function bindAddonEvents() {
@@ -386,6 +512,20 @@ function bindAddonEvents() {
     btn.addEventListener("click", e => {
       const [c, a] = e.target.dataset.removeAddon.split("-").map(Number);
       state.addonCategories[c].addons.splice(a, 1);
+      renderAddons();
+      updateDirty();
+    });
+  });
+  document.querySelectorAll("[data-addon-img-choose]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const [c, a] = e.currentTarget.dataset.addonImgChoose.split("-").map(Number);
+      openImgPicker(c, a);
+    });
+  });
+  document.querySelectorAll("[data-addon-img-remove]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const [c, a] = e.currentTarget.dataset.addonImgRemove.split("-").map(Number);
+      delete state.addonCategories[c].addons[a].image;
       renderAddons();
       updateDirty();
     });
@@ -452,6 +592,173 @@ document.querySelector("[data-save]")?.addEventListener("click", async () => {
     updateDirty();
   }
 });
+
+/* =========================================================
+   Add-on image picker (upload to R2 / choose from bucket)
+   ========================================================= */
+const imgPicker = document.querySelector("[data-img-picker]");
+let imgTarget = null;      // { c, a } — the add-on being edited
+let imgSelectedKey = null; // chosen bucket key
+let imgBucket = [];        // cached bucket listing
+let imgCorsTried = false;
+
+const imgEl = (s) => imgPicker.querySelector(s);
+
+function openImgPicker(c, a) {
+  imgTarget = { c, a };
+  imgSelectedKey = null;
+  const addon = state.addonCategories[c].addons[a];
+  imgPicker.querySelector("[data-img-picker-title]").textContent = addon?.name ? `Image — ${addon.name}` : "Add-on image";
+  imgEl("[data-img-upload-status]").innerHTML = "";
+  imgSwitchTab("upload");
+  updateImgUse();
+  imgPicker.classList.add("is-open");
+}
+function closeImgPicker() { imgPicker.classList.remove("is-open"); imgTarget = null; }
+imgEl("[data-img-picker-close]").addEventListener("click", closeImgPicker);
+imgEl("[data-img-picker-cancel]").addEventListener("click", closeImgPicker);
+imgPicker.addEventListener("click", (e) => { if (e.target === imgPicker) closeImgPicker(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && imgPicker.classList.contains("is-open")) closeImgPicker(); });
+
+function imgSwitchTab(name) {
+  imgPicker.querySelectorAll("[data-img-tab]").forEach(t => t.classList.toggle("is-on", t.getAttribute("data-img-tab") === name));
+  imgPicker.querySelectorAll("[data-img-tab-panel]").forEach(p => p.hidden = p.getAttribute("data-img-tab-panel") !== name);
+  const bucketOnly = name === "bucket";
+  imgEl("[data-img-pick-use]").style.display = bucketOnly ? "" : "none";
+  imgEl("[data-img-pick-count]").style.display = bucketOnly ? "" : "none";
+  if (bucketOnly && !imgBucket.length) loadImgBucket();
+}
+imgPicker.querySelectorAll("[data-img-tab]").forEach(t => t.addEventListener("click", () => imgSwitchTab(t.getAttribute("data-img-tab"))));
+
+/* Set the target add-on's image + persist to manifest, then re-render. */
+async function applyAddonImage(name) {
+  if (!imgTarget) return;
+  state.addonCategories[imgTarget.c].addons[imgTarget.a].image = name;
+  try { await assetsCall({ action: "assets-sync-site", folders: [ADDONS_PREFIX.slice(0, -1)] }); } catch {}
+  imgBucket = []; // force picker refresh next open
+  renderAddons();
+  updateDirty();
+}
+
+/* ----- Bucket tab ----- */
+async function loadImgBucket() {
+  const grid = imgEl("[data-img-pick-grid]");
+  grid.innerHTML = `<div class="empty-state"><span class="loading"></span></div>`;
+  try {
+    const d = await assetsCall({ action: "assets-list" });
+    imgBucket = (d.items || []).filter(i => i.type === "image");
+  } catch (e) {
+    grid.innerHTML = `<div class="empty-state"><h3>Couldn't list the bucket</h3><p>${esc(e.message)}</p></div>`;
+    return;
+  }
+  const folders = [...new Set(imgBucket.map(i => i.folder).filter(Boolean))].sort();
+  const sel = imgEl("[data-img-pick-folder]");
+  const defFolder = ADDONS_PREFIX.slice(0, -1);
+  sel.innerHTML = `<option value="">All folders</option>` + folders.map(f => `<option value="${esc(f)}"${f === defFolder ? " selected" : ""}>${esc(f)}</option>`).join("");
+  renderImgBucket();
+}
+function renderImgBucket() {
+  const grid = imgEl("[data-img-pick-grid]");
+  const f = imgEl("[data-img-pick-folder]").value, q = imgEl("[data-img-pick-search]").value.trim().toLowerCase();
+  const list = imgBucket.filter(i => (!f || i.folder === f) && (!q || i.key.toLowerCase().includes(q)));
+  if (!list.length) { grid.innerHTML = `<div class="empty-state"><p>No images match.</p></div>`; return; }
+  grid.innerHTML = list.map(i => `
+    <div class="g-pick ${imgSelectedKey === i.key ? "is-sel" : ""}" data-key="${esc(i.key)}">
+      <img src="${esc(i.url)}" alt="" loading="lazy" />
+      <span class="g-pick__check">${imgSelectedKey === i.key ? "✓" : ""}</span>
+      <span class="g-pick__name">${esc(i.name)}</span>
+    </div>`).join("");
+  grid.querySelectorAll("[data-key]").forEach(c => c.addEventListener("click", () => {
+    const k = c.getAttribute("data-key");
+    imgSelectedKey = (imgSelectedKey === k) ? null : k; // single-select
+    renderImgBucket();
+    updateImgUse();
+  }));
+}
+imgEl("[data-img-pick-folder]").addEventListener("change", renderImgBucket);
+imgEl("[data-img-pick-search]").addEventListener("input", renderImgBucket);
+imgEl("[data-img-pick-refresh]").addEventListener("click", () => { imgBucket = []; loadImgBucket(); });
+function updateImgUse() { imgEl("[data-img-pick-use]").disabled = !imgSelectedKey; imgEl("[data-img-pick-count]").textContent = imgSelectedKey ? baseOf(imgSelectedKey) : ""; }
+
+imgEl("[data-img-pick-use]").addEventListener("click", async () => {
+  if (!imgSelectedKey) return;
+  const useBtn = imgEl("[data-img-pick-use]");
+  useBtn.disabled = true; const orig = useBtn.textContent; useBtn.textContent = "Adding…";
+  try {
+    const name = await resolveToAddonName(imgSelectedKey);
+    await applyAddonImage(name);
+    closeImgPicker();
+  } catch (e) {
+    imgEl("[data-img-pick-count]").textContent = e.message || "Couldn't use that image";
+    useBtn.disabled = false;
+  } finally { useBtn.textContent = orig; }
+});
+
+/* A bucket pick already under images/add-ons/ is used as-is (its thumb
+   exists). An image from any other folder is copied into images/add-ons/
+   and given a thumbs/addons/ thumbnail, so the public card resolves. */
+async function resolveToAddonName(key) {
+  if (key.startsWith(ADDONS_PREFIX)) return baseOf(key);
+  const name = safeName(baseOf(key));
+  const resp = await fetch(`${R2}/${encKey(key)}`, { cache: "no-cache" });
+  if (!resp.ok) throw new Error("couldn't fetch source image");
+  const blob = await resp.blob();
+  const file = new File([blob], name, { type: blob.type || "image/jpeg" });
+  await uploadOne(ADDONS_PREFIX + name, file);
+  const thumb = await makeThumb(file);
+  if (thumb) { try { await uploadOne(THUMBS_ADDONS + name, thumb); } catch {} }
+  return name;
+}
+
+/* ----- Upload tab (straight to images/add-ons/) ----- */
+const PROXY_MAX = 3 * 1024 * 1024;
+const toBase64 = (file) => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = () => bad(new Error("couldn't read file")); fr.readAsDataURL(file); });
+const safeName = (n) => n.replace(/[^\w.\-&() ]+/g, "_").replace(/\s+/g, "_");
+async function directPut(key, file, ct) {
+  const { uploadUrl } = await assetsCall({ action: "assets-presign", key, contentType: ct });
+  const r = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": ct }, body: file });
+  if (!r.ok) throw new Error(`upload failed (${r.status})`);
+}
+async function uploadOne(key, file) {
+  const ct = file.type || "application/octet-stream";
+  try { return await directPut(key, file, ct); } catch (e) { if (!(e instanceof TypeError)) throw e; }
+  if (!imgCorsTried) { imgCorsTried = true; try { await assetsCall({ action: "assets-cors" }); } catch {} try { return await directPut(key, file, ct); } catch (e) { if (!(e instanceof TypeError)) throw e; } }
+  if (file.size <= PROXY_MAX) { await assetsCall({ action: "assets-upload", key, contentType: ct, data: await toBase64(file) }); return; }
+  throw new Error("blocked by R2 CORS (files ≤ 3 MB still upload via fallback).");
+}
+async function makeThumb(file) {
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) return null;
+  const max = 1400, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  if (s >= 1) { bmp.close?.(); return null; }
+  const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  c.getContext("2d").drawImage(bmp, 0, 0, w, h); bmp.close?.();
+  return await new Promise((ok) => c.toBlob(b => ok(b), "image/jpeg", 0.82));
+}
+async function uploadImgFile(file) {
+  if (!file || !/^image\//.test(file.type)) return;
+  const statusBox = imgEl("[data-img-upload-status]");
+  const name = safeName(file.name);
+  const key = ADDONS_PREFIX + name;
+  statusBox.innerHTML = `<span class="loading"></span> Uploading ${esc(name)}…`;
+  try {
+    await uploadOne(key, file);
+    const thumb = await makeThumb(file);
+    if (thumb) { try { await uploadOne(THUMBS_ADDONS + name, thumb); } catch {} }
+    statusBox.innerHTML = `<span class="loading"></span> Updating site manifest…`;
+    await applyAddonImage(name);
+    statusBox.innerHTML = `<span style="color:#2F7A4F;">✓ Image set. Remember to Save Changes to publish.</span>`;
+    setTimeout(closeImgPicker, 650);
+  } catch (e) {
+    statusBox.innerHTML = `<span style="color:#B4462F;">${esc(name)}: ${esc(e.message)}</span>`;
+  }
+}
+const imgDrop = imgEl("[data-img-drop]"), imgFileInput = imgEl("[data-img-file-input]");
+imgFileInput.addEventListener("change", () => { uploadImgFile(imgFileInput.files[0]); imgFileInput.value = ""; });
+["dragover", "dragenter"].forEach(ev => imgDrop.addEventListener(ev, e => { e.preventDefault(); imgDrop.classList.add("is-over"); }));
+["dragleave", "drop"].forEach(ev => imgDrop.addEventListener(ev, e => { e.preventDefault(); imgDrop.classList.remove("is-over"); }));
+imgDrop.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) uploadImgFile(e.dataTransfer.files[0]); });
 
 /* ---------- Init ---------- */
 load();

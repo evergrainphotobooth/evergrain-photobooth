@@ -17,6 +17,7 @@ const MANIFEST_PATH = "js/data/media-manifest.json";
 const GALLERY_CONFIG_PATH = "js/data/gallery-rows.json";
 const SITE_FOLDERS = {
   "images/gallery": { manifestKey: "gallery", thumbs: ["thumbs/gallery", "thumbs/region-gallery"] },
+  "images/add-ons": { manifestKey: "addons", thumbs: ["thumbs/addons"] },
 };
 const SITE_IMG_RE = /\.(jpe?g|png|webp|avif)$/i;
 const folderOf = (k) => (k.includes("/") ? k.slice(0, k.lastIndexOf("/")) : "");
