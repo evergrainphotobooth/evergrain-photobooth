@@ -1716,90 +1716,108 @@ a.area-pill:hover {
 /* Print-strip row above the grid: 2x6 strips + 4x6 prints, justified so they
    share one height and the row fills the full grid width. Widths flex in
    proportion to each format (2 vs 4), which keeps every item the same height. */
-/* ---------- Gallery: rows by print size, arrow-scrolled ----------
-   Three rows (2x6, 4x6, 6x4). Each shows its photos once and scrolls with
-   prev/next arrows. Item height is fixed per row via --gal-h; the format's
-   aspect-ratio sets the width, object-fit: contain keeps prints uncropped. */
+/* ---------- Gallery: four infinite marquee rows ----------
+   Alternating scroll direction (← → ← →), seamless loop, soft edge fade,
+   pause on hover, click to open a lightbox. js/gallery.js duplicates each
+   row's items and the track translates -50% over --dur (set per row from
+   its width, so every row shares one gentle pace). */
 .gal-marquees {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
 }
-.gal-6x4 {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-.gal-row {
+.gm-row {
   position: relative;
+  overflow: hidden;
+  /* Fade into the background at both edges. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
-.gal-row__track {
+.gm-track {
   display: flex;
-  gap: var(--space-md);
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  gap: 0.5rem;
+  width: max-content;
   padding-block: 2px;
+  animation: gm-scroll var(--dur, 60s) linear infinite;
+  animation-direction: var(--dir, normal);
+  will-change: transform;
 }
-.gal-row__track::-webkit-scrollbar { display: none; }
-.gal-item {
+/* Pause the whole row on hover, or while its lightbox is open. */
+.gm-row:hover .gm-track,
+.gm-row.is-frozen .gm-track { animation-play-state: paused; }
+.gm-item {
   flex: 0 0 auto;
   margin: 0;
-  height: var(--gal-h);
-  scroll-snap-align: start;
+  height: var(--gm-h);
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--linen-warm);
+  cursor: zoom-in;
+  box-shadow: 0 2px 10px rgba(31, 36, 25, 0.08);
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
 }
-.gal-item img {
+.gm-item:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(31, 36, 25, 0.18); }
+.gm-item img {
   height: 100%;
   width: 100%;
-  object-fit: contain; /* whole print — never cropped */
+  object-fit: cover;
   display: block;
+  pointer-events: none;
 }
-/* Per-size heights sized to keep each print fully visible in the section. */
-.gal-row--2x6 { --gal-h: clamp(230px, 34vw, 340px); }
-.gal-row--2x6 .gal-item { aspect-ratio: 2 / 6; }
-.gal-row--4x6 { --gal-h: clamp(220px, 32vw, 300px); }
-.gal-row--4x6 .gal-item { aspect-ratio: 4 / 6; }
-.gal-row--6x4 { --gal-h: clamp(150px, 24vw, 210px); }
-.gal-row--6x4 .gal-item { aspect-ratio: 6 / 4; }
-/* Prev / next arrow controls (shown only when the row overflows). */
-.gal-row__arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  background: rgba(244, 237, 224, 0.92);
-  border: 1px solid rgba(26, 20, 16, 0.12);
-  color: var(--evergreen);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-  z-index: 2;
-  display: inline-flex;
+/* Per-size heights; the format's aspect-ratio sets each item's width. */
+.gm-row--2x6 { --gm-h: clamp(240px, 34vw, 350px); }
+.gm-row--2x6 .gm-item { aspect-ratio: 2 / 6; }
+.gm-row--4x6 { --gm-h: clamp(230px, 32vw, 310px); }
+.gm-row--4x6 .gm-item { aspect-ratio: 4 / 6; }
+.gm-row--6x4 { --gm-h: clamp(150px, 24vw, 215px); }
+.gm-row--6x4 .gm-item { aspect-ratio: 6 / 4; }
+@keyframes gm-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Lightbox — enlarged photo on click. */
+.gm-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-sm);
-  transition: background-color var(--dur-fast) var(--ease-out),
-              color var(--dur-fast) var(--ease-out),
-              transform var(--dur-fast) var(--ease-out),
-              opacity var(--dur-fast) var(--ease-out);
+  padding: 2.5rem;
+  background: rgba(20, 17, 13, 0.84);
+  -webkit-backdrop-filter: blur(3px);
+          backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-out);
 }
-.gal-row__arrow:hover { background: var(--evergreen); color: var(--linen); }
-.gal-row__arrow:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-.gal-row__arrow--prev { left: 0.5rem; }
-.gal-row__arrow--next { right: 0.5rem; }
-.gal-row__arrow--prev:hover { transform: translateY(-50%) translateX(-2px); }
-.gal-row__arrow--next:hover { transform: translateY(-50%) translateX(2px); }
-.gal-row__arrow:disabled { opacity: 0; pointer-events: none; }
+.gm-lightbox:not([hidden]) { display: flex; }
+.gm-lightbox.is-open { opacity: 1; }
+.gm-lightbox__img {
+  max-width: min(1100px, 92vw);
+  max-height: 86vh;
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  background: #fff;
+  object-fit: contain;
+}
+.gm-lightbox__close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.gm-lightbox__close:hover { background: rgba(255, 255, 255, 0.28); }
 @media (prefers-reduced-motion: reduce) {
-  .gal-row__track { scroll-behavior: auto; }
+  .gm-track { animation: none; }
+  .gm-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
 }
 
 .strips-row {

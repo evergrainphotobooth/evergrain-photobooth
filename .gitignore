@@ -9,3 +9,4 @@ node_modules
 .vscode/*
 !.vscode/extensions.json
 .claude/
+_gallery-preview.html

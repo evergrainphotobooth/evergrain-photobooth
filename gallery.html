@@ -78,17 +78,16 @@ gtag('config', 'G-N7ERDKCDX7');
   <section class="section">
     <div class="container">
 
-      <!-- Three auto-scrolling rows by print size (2x6, 4x6, 6x4), populated
-           and ordered at runtime from the Supabase gallery folder by
-           js/gallery.js. Newest photo (highest index) shows on the left;
-           hovering a row pauses that row. -->
+      <!-- Four infinite marquee rows, alternating scroll direction
+           (← → ← →), populated and ordered at runtime by js/gallery.js
+           from the R2 gallery folder. Rows fade at both edges, pause on
+           hover, and open a lightbox on click. Newest photo (highest
+           index) leads each row. -->
       <div class="gal-marquees" data-gallery-marquees aria-busy="true">
-        <div class="gal-row gal-row--2x6" data-gal-row="2x6" aria-label="2×6 photo strips"></div>
-        <div class="gal-row gal-row--4x6" data-gal-row="4x6" aria-label="4×6 prints"></div>
-        <div class="gal-6x4" aria-label="6×4 prints">
-          <div class="gal-row gal-row--6x4" data-gal-row="6x4-a"></div>
-          <div class="gal-row gal-row--6x4" data-gal-row="6x4-b"></div>
-        </div>
+        <div class="gm-row gm-row--2x6" data-gal-row="2x6" aria-label="2×6 photo strips"></div>
+        <div class="gm-row gm-row--4x6" data-gal-row="4x6" aria-label="4×6 prints"></div>
+        <div class="gm-row gm-row--6x4" data-gal-row="6x4-a" aria-label="6×4 prints"></div>
+        <div class="gm-row gm-row--6x4" data-gal-row="6x4-b"></div>
       </div>
 
       <div class="text-center" style="margin-top: var(--space-2xl);">
@@ -100,6 +99,12 @@ gtag('config', 'G-N7ERDKCDX7');
   <div data-inquiry-placeholder></div>
 
 </main>
+
+<!-- Gallery lightbox (enlarged photo on click) -->
+<div class="gm-lightbox" data-gm-lightbox role="dialog" aria-modal="true" aria-label="Enlarged photo" hidden>
+  <button type="button" class="gm-lightbox__close" data-gm-lightbox-close aria-label="Close">&times;</button>
+  <img class="gm-lightbox__img" alt="" data-gm-lightbox-img />
+</div>
 
 <div data-marquee-placeholder></div>
 
