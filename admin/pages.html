@@ -11,45 +11,27 @@
 <link rel="stylesheet" href="/admin/admin.css" />
 <link rel="icon" type="image/png" href="/assets/img/evergrain_favicon.png" />
 <style>
-  /* Page-local helpers, built on the shared admin tokens. */
   .card-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
   .card-head__meta { font-size:.85rem; color:var(--gray-500); margin:.15rem 0 0; }
-  .blog-path { font-family:var(--font-mono, ui-monospace, monospace); font-size:.78rem; color:var(--gray-500); }
-  .cat-item { display:flex; align-items:flex-start; gap:1rem; padding:.95rem 0; border-top:1px solid var(--line, #ece7df); }
-  .cat-item:first-child { border-top:0; }
-  .cat-item__main { flex:1; min-width:0; }
-  .cat-item__name { font-weight:600; font-size:.98rem; }
-  .cat-item__blurb { font-size:.86rem; color:var(--gray-600); margin:.25rem 0 0; line-height:1.5; }
-  .cat-item__actions { display:flex; gap:.4rem; flex-shrink:0; }
-  .cat-count { display:inline-block; margin-left:.5rem; font-size:.72rem; font-weight:600; color:var(--gray-500);
-               background:var(--wash, #f3efe8); border-radius:999px; padding:.1rem .5rem; vertical-align:1px; }
-  .add-row { display:flex; gap:.6rem; align-items:flex-end; flex-wrap:wrap; margin-top:1rem;
-             padding-top:1rem; border-top:1px solid var(--line, #ece7df); }
-  .add-row .field { margin:0; }
-  .add-row .field--grow { flex:1; min-width:200px; }
-  .cat-edit { margin-top:.75rem; padding:.9rem; background:var(--wash, #f7f4ee); border-radius:12px; }
-  .cat-edit .field { margin:0 0 .7rem; }
-  .cat-edit__actions { display:flex; gap:.5rem; }
-  .table-edit-btn { white-space:nowrap; }
   .site-pages-list { list-style:none; padding:0; margin:0; font-size:.9rem; line-height:1.9; }
   details.ref-card > summary { cursor:pointer; font-weight:600; color:var(--gray-700); }
-  /* keyword chips */
-  .kw-chips { display:flex; flex-wrap:wrap; gap:.5rem; }
-  .kw-chip { display:inline-flex; align-items:center; gap:.4rem; font-size:.85rem; font-weight:500;
-             background:var(--wash,#f3efe8); color:var(--gray-800,#2c2620); border-radius:999px; padding:.35rem .35rem .35rem .75rem; }
-  .kw-chip__x { border:0; background:rgba(0,0,0,.06); color:var(--gray-600); width:20px; height:20px; border-radius:50%;
-                cursor:pointer; line-height:1; font-size:.9rem; display:grid; place-items:center; }
-  .kw-chip__x:hover { background:#B4462F; color:#fff; }
-  /* Blog table pagination */
-  .pager { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line,#ece7df); }
-  .pager__nav { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; }
-  .pager__btn, .pager__num { font:inherit; font-size:.82rem; padding:.32rem .62rem; border:1px solid var(--line,#ddd6c9); background:#fff; color:var(--gray-700,#4a4239); border-radius:8px; cursor:pointer; }
-  .pager__btn:hover:not(:disabled), .pager__num:hover { border-color:var(--brass,#a47a2a); }
-  .pager__num.is-active { background:var(--ink,#1a1410); color:#fff; border-color:var(--ink,#1a1410); }
-  .pager__btn:disabled { opacity:.4; cursor:default; }
-  .pager__gap { padding:0 .15rem; color:var(--gray-500); }
-  .pager__size { font-size:.82rem; color:var(--gray-600); display:flex; align-items:center; gap:.45rem; }
-  .pager__size .field__select { width:auto; padding:.3rem 1.7rem .3rem .6rem; margin:0; }
+  .blog-path { font-family:var(--font-mono, ui-monospace, monospace); font-size:.78rem; color:var(--gray-500); }
+
+  /* Page hub table */
+  .pages-table { width:100%; border-collapse:collapse; }
+  .pages-table th { text-align:left; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-500); font-weight:600; padding:0 0 .6rem; border-bottom:1px solid var(--line,#ece7df); }
+  .pages-table td { padding:1rem 1rem 1rem 0; border-bottom:1px solid var(--line,#ece7df); vertical-align:middle; }
+  .pages-table tr:last-child td { border-bottom:0; }
+  .pages-table tr.is-clickable { cursor:pointer; transition:background .12s; }
+  .pages-table tr.is-clickable:hover { background:var(--wash,#f7f4ee); }
+  .page-cell { display:flex; align-items:center; gap:.9rem; }
+  .page-ico { width:40px; height:40px; flex-shrink:0; border-radius:10px; display:grid; place-items:center; background:var(--wash,#f1ece2); color:var(--evergreen,#1F4332); }
+  .page-ico svg { width:21px; height:21px; }
+  .page-name { font-weight:600; font-size:1rem; }
+  .page-desc { font-size:.88rem; color:var(--gray-600); line-height:1.5; }
+  .page-badge { display:inline-block; font-size:.68rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--gray-500); background:var(--wash,#f1ece2); border-radius:999px; padding:.15rem .55rem; margin-left:.5rem; vertical-align:2px; }
+  .col-manage { text-align:right; white-space:nowrap; }
+  @media (max-width:640px){ .pages-table .col-desc { display:none; } }
 </style>
 </head>
 <body>
@@ -58,455 +40,103 @@
 
 <div data-admin-page-content hidden>
 
-    <!-- ============ Blog posts ============ -->
-    <div class="admin-card">
-      <div class="card-head">
-        <div>
-          <h2 class="admin-card__title" style="margin:0;">A Thousand Words — Blog</h2>
-          <p class="card-head__meta">Posts live at <span class="blog-path">/a-thousand-words/[category]/[slug]</span></p>
-        </div>
-        <div style="display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;">
-          <span class="text-meta" data-redirect-status></span>
-          <button type="button" class="btn btn--ghost btn--sm" data-check-redirects title="Turn any blog URL changes into 301 redirects so old links don't 404">Check for redirects</button>
-          <a href="/admin/blog-editor" class="btn btn--primary btn--sm">+ Add Blog</a>
-        </div>
-      </div>
-
-      <div data-posts-table>
-        <div class="empty-state"><span class="loading"></span></div>
+  <div class="admin-card">
+    <div class="card-head">
+      <div>
+        <h2 class="admin-card__title" style="margin:0;">Site pages</h2>
+        <p class="card-head__meta">The parts of the public website you can manage from the CMS.</p>
       </div>
     </div>
 
-    <!-- ============ Blog categories ============ -->
-    <div class="admin-card">
-      <div class="card-head">
-        <div>
-          <h2 class="admin-card__title" style="margin:0;">Blog Categories</h2>
-          <p class="card-head__meta">Each becomes <span class="blog-path">/a-thousand-words/[slug]</span> with its own header blurb</p>
-        </div>
-      </div>
+    <table class="pages-table">
+      <thead>
+        <tr><th>Page</th><th class="col-desc">What you manage</th><th class="col-manage"></th></tr>
+      </thead>
+      <tbody>
+        <tr class="is-clickable" data-href="/admin/pages/gallery">
+          <td>
+            <div class="page-cell">
+              <span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+              <div>
+                <div class="page-name">Gallery</div>
+                <div class="blog-path">/gallery</div>
+              </div>
+            </div>
+          </td>
+          <td class="col-desc"><div class="page-desc">The photo carousels — add, reorder &amp; remove images, add or remove rows, and set each row's scroll direction.</div></td>
+          <td class="col-manage"><a class="btn btn--primary btn--sm" href="/admin/pages/gallery">Manage →</a></td>
+        </tr>
 
-      <div data-cats-list>
-        <div class="empty-state"><span class="loading"></span></div>
-      </div>
+        <tr class="is-clickable" data-href="/admin/pages/blogs">
+          <td>
+            <div class="page-cell">
+              <span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+              <div>
+                <div class="page-name">Blog</div>
+                <div class="blog-path">/a-thousand-words</div>
+              </div>
+            </div>
+          </td>
+          <td class="col-desc"><div class="page-desc">A Thousand Words — write &amp; schedule posts, manage categories and the AI generator's targeted keywords.</div></td>
+          <td class="col-manage"><a class="btn btn--primary btn--sm" href="/admin/pages/blogs">Manage →</a></td>
+        </tr>
 
-      <!-- Add category -->
-      <div class="add-row">
-        <div class="field field--grow">
-          <label class="field__label" for="new-cat-name">New category name</label>
-          <input class="field__input" id="new-cat-name" type="text" placeholder="e.g. Wedding Inspiration" />
-        </div>
-        <div class="field field--grow">
-          <label class="field__label" for="new-cat-blurb">Header blurb (optional)</label>
-          <input class="field__input" id="new-cat-blurb" type="text" placeholder="Short intro shown on the category page" />
-        </div>
-        <button type="button" class="btn btn--brass btn--sm" data-add-cat>Add category</button>
-      </div>
-    </div>
-
-    <!-- ============ Targeted keywords ============ -->
-    <div class="admin-card">
-      <div class="card-head">
-        <div>
-          <h2 class="admin-card__title" style="margin:0;">Targeted Keywords</h2>
-          <p class="card-head__meta">The AI generator weaves these into every blog naturally. Add the SEO terms you want to rank for.</p>
-        </div>
-      </div>
-
-      <div data-kw-list>
-        <div class="empty-state"><span class="loading"></span></div>
-      </div>
-
-      <div class="add-row">
-        <div class="field field--grow">
-          <label class="field__label" for="new-kw">Add keyword(s)</label>
-          <input class="field__input" id="new-kw" type="text" placeholder="e.g. Los Angeles photo booth rental  (comma- or line-separated to add several)" />
-        </div>
-        <button type="button" class="btn btn--brass btn--sm" data-add-kw>Add</button>
-      </div>
-    </div>
-
-    <!-- ============ Other site pages (reference) ============ -->
-    <div class="admin-card">
-      <details class="ref-card">
-        <summary>Other site pages (reference)</summary>
-        <p style="margin:.9rem 0 1rem; font-size:.9rem; color:var(--gray-600);">
-          These are static / generated pages. Copy edits go through the relevant CMS section or the build scripts.
-        </p>
-        <div class="detail-section-title">Static pages</div>
-        <ul class="site-pages-list">
-          <li>· <a href="/" target="_blank" rel="noopener">Home</a></li>
-          <li>· <a href="/our-story" target="_blank" rel="noopener">Our Story</a></li>
-          <li>· <a href="/the-booth" target="_blank" rel="noopener">The Booth</a></li>
-          <li>· <a href="/packages" target="_blank" rel="noopener">Packages</a></li>
-          <li>· <a href="/add-ons" target="_blank" rel="noopener">Add-Ons</a></li>
-          <li>· <a href="/faq" target="_blank" rel="noopener">FAQ</a></li>
-          <li>· <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></li>
-          <li>· <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a></li>
-        </ul>
-        <div class="detail-section-title" style="margin-top:1rem;">Areas We Serve (1 + 8 + 94 generated)</div>
-        <ul class="site-pages-list">
-          <li>· <a href="/areas-we-serve" target="_blank" rel="noopener">Areas We Serve (index)</a> — 8 regions, each with neighborhood children</li>
-        </ul>
-        <p style="margin:1rem 0 0; font-size:.82rem; color:var(--gray-500);">
-          Generated by <code>scripts/build-areas.mjs</code> from <code>data/areas.json</code>.
-        </p>
-      </details>
-    </div>
-
-</div>
-
-<!-- Confirmation modal (shared: delete post / delete category) -->
-<div class="modal-overlay" data-confirm-overlay hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <h3 class="modal__title" id="confirm-title" data-confirm-title>Delete?</h3>
-    <p class="modal__body" data-confirm-body></p>
-    <div class="modal__actions">
-      <button type="button" class="btn btn--ghost btn--sm" data-confirm-cancel>Cancel</button>
-      <button type="button" class="btn btn--danger btn--sm" data-confirm-ok>Delete</button>
-    </div>
+        <tr class="is-clickable" data-href="/admin/services">
+          <td>
+            <div class="page-cell">
+              <span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7L12 3 4 7v10l8 4 8-4V7z"/><path d="M12 12L4 7"/><path d="M12 12l8-5"/><path d="M12 12v9"/></svg></span>
+              <div>
+                <div class="page-name">Services</div>
+                <div class="blog-path">/packages &amp; /add-ons</div>
+              </div>
+            </div>
+          </td>
+          <td class="col-desc"><div class="page-desc">Packages, what every package includes, and the add-ons list.</div></td>
+          <td class="col-manage"><a class="btn btn--primary btn--sm" href="/admin/services">Manage →</a></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
+
+  <!-- Other site pages (reference) -->
+  <div class="admin-card">
+    <details class="ref-card">
+      <summary>Other site pages (reference)</summary>
+      <p style="margin:.9rem 0 1rem; font-size:.9rem; color:var(--gray-600);">
+        These are static / generated pages. Copy edits go through the relevant CMS section or the build scripts.
+      </p>
+      <div class="detail-section-title">Static pages</div>
+      <ul class="site-pages-list">
+        <li>· <a href="/" target="_blank" rel="noopener">Home</a></li>
+        <li>· <a href="/our-story" target="_blank" rel="noopener">Our Story</a></li>
+        <li>· <a href="/the-booth" target="_blank" rel="noopener">The Booth</a></li>
+        <li>· <a href="/packages" target="_blank" rel="noopener">Packages</a></li>
+        <li>· <a href="/add-ons" target="_blank" rel="noopener">Add-Ons</a></li>
+        <li>· <a href="/faq" target="_blank" rel="noopener">FAQ</a></li>
+        <li>· <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></li>
+        <li>· <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a></li>
+      </ul>
+      <div class="detail-section-title" style="margin-top:1rem;">Areas We Serve (1 + 8 + 94 generated)</div>
+      <ul class="site-pages-list">
+        <li>· <a href="/areas-we-serve" target="_blank" rel="noopener">Areas We Serve (index)</a> — 8 regions, each with neighborhood children</li>
+      </ul>
+      <p style="margin:1rem 0 0; font-size:.82rem; color:var(--gray-500);">
+        Generated by <code>scripts/build-areas.mjs</code> from <code>data/areas.json</code>.
+      </p>
+    </details>
+  </div>
+
 </div>
 
 <script>
-  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const fmtDate = (iso) => {
-    if (!iso) return "—";
-    const d = new Date(iso);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  };
-
-  const postsTable = document.querySelector("[data-posts-table]");
-  const catsList = document.querySelector("[data-cats-list]");
-
-  let categories = [];
-
-  /* ---------------- Confirmation modal ---------------- */
-  const confirmOverlay = document.querySelector("[data-confirm-overlay]");
-  const confirmTitle = document.querySelector("[data-confirm-title]");
-  const confirmBody = document.querySelector("[data-confirm-body]");
-  const confirmOkBtn = document.querySelector("[data-confirm-ok]");
-  const confirmCancelBtn = document.querySelector("[data-confirm-cancel]");
-  let onConfirm = null;
-
-  function askConfirm({ title, body, okLabel = "Delete" }, cb) {
-    confirmTitle.textContent = title;
-    confirmBody.innerHTML = body;
-    confirmOkBtn.textContent = okLabel;
-    confirmOkBtn.disabled = false;
-    onConfirm = cb;
-    confirmOverlay.hidden = false;
-    requestAnimationFrame(() => confirmOverlay.classList.add("is-open"));
-  }
-  function closeConfirm() {
-    confirmOverlay.classList.remove("is-open");
-    onConfirm = null;
-    setTimeout(() => { confirmOverlay.hidden = true; }, 180);
-  }
-  confirmCancelBtn.addEventListener("click", closeConfirm);
-  confirmOverlay.addEventListener("click", (e) => { if (e.target === confirmOverlay) closeConfirm(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !confirmOverlay.hidden) closeConfirm(); });
-  confirmOkBtn.addEventListener("click", async () => {
-    if (!onConfirm) return;
-    confirmOkBtn.disabled = true;
-    confirmOkBtn.textContent = "Deleting…";
-    try { await onConfirm(); closeConfirm(); }
-    catch { confirmOkBtn.textContent = "Failed — retry"; confirmOkBtn.disabled = false; }
+  // Make whole rows clickable (the Manage button still works on its own).
+  document.querySelectorAll(".pages-table tr.is-clickable").forEach((tr) => {
+    tr.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return; // let real links handle themselves
+      const href = tr.getAttribute("data-href");
+      if (href) location.href = href;
+    });
   });
-
-  /* ---------------- Blog posts (paginated) ---------------- */
-  let allPosts = [];
-  let postsPage = 1;
-  let postsPageSize = 20;
-
-  async function loadPosts() {
-    postsTable.innerHTML = `<div class="empty-state"><span class="loading"></span></div>`;
-    const r = await fetch("/api/admin/blog-posts");
-    if (!r.ok) { postsTable.innerHTML = `<div class="empty-state"><h3>Couldn't load posts</h3><p>Try refreshing.</p></div>`; return; }
-    const { posts } = await r.json();
-    allPosts = posts || [];
-    postsPage = 1;
-    renderPosts();
-  }
-
-  function statusPill(status) {
-    const map = { published: ["#2F7A4F", "Published"], scheduled: ["#C69A2E", "Scheduled"], draft: ["#8A7B5C", "Draft"] };
-    const [color, label] = map[status] || map.draft;
-    return `<span class="status-pill" style="background:${color}1F;"><span class="status-pill__dot" style="background:${color};"></span>${label}</span>`;
-  }
-
-  function postRowHTML(p) {
-    const cat = p.blog_categories ? esc(p.blog_categories.name) : `<span class="text-meta">Uncategorized</span>`;
-    const date = p.status === "published" ? fmtDate(p.published_at || p.created_at)
-      : p.status === "scheduled" && p.scheduled_at ? `⏳ ${fmtDate(p.scheduled_at)}`
-      : fmtDate(p.created_at);
-    return `
-      <tr>
-        <td><strong>${esc(p.title)}</strong> ${statusPill(p.status)}<div class="blog-path">/a-thousand-words/${p.blog_categories ? esc(p.blog_categories.slug) + "/" : ""}${esc(p.slug || "")}</div></td>
-        <td>${(p.word_count ?? 0).toLocaleString()}</td>
-        <td>${cat}</td>
-        <td class="text-meta">${date}</td>
-        <td><a class="btn btn--ghost btn--sm table-edit-btn" href="/admin/blog-editor?id=${encodeURIComponent(p.id)}">Edit</a></td>
-      </tr>`;
-  }
-
-  // Windowed page numbers (with … gaps) for the pager.
-  function pageNumbers(current, count) {
-    if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
-    const nums = [1];
-    if (current > 3) nums.push("…");
-    for (let i = Math.max(2, current - 1); i <= Math.min(count - 1, current + 1); i++) nums.push(i);
-    if (current < count - 2) nums.push("…");
-    nums.push(count);
-    return nums;
-  }
-
-  function pagerHTML(total, count) {
-    const start = (postsPage - 1) * postsPageSize;
-    const from = total === 0 ? 0 : start + 1;
-    const to = Math.min(start + postsPageSize, total);
-    const nums = pageNumbers(postsPage, count).map(n => n === "…"
-      ? `<span class="pager__gap">…</span>`
-      : `<button type="button" class="pager__num${n === postsPage ? " is-active" : ""}" data-page="${n}">${n}</button>`).join("");
-    return `
-      <div class="pager">
-        <span class="text-meta">Showing ${from}–${to} of ${total}</span>
-        <div class="pager__nav">
-          <button type="button" class="pager__btn" data-page="prev" ${postsPage <= 1 ? "disabled" : ""}>‹ Prev</button>
-          ${nums}
-          <button type="button" class="pager__btn" data-page="next" ${postsPage >= count ? "disabled" : ""}>Next ›</button>
-        </div>
-        <label class="pager__size">Show
-          <select class="field__select" data-page-size>
-            ${[20, 50, 100].map(s => `<option value="${s}"${s === postsPageSize ? " selected" : ""}>${s}</option>`).join("")}
-          </select> per page
-        </label>
-      </div>`;
-  }
-
-  function renderPosts() {
-    if (allPosts.length === 0) {
-      postsTable.innerHTML = `<div class="empty-state"><h3>No blogs yet.</h3><p>Click “+ Add Blog” to write your first A Thousand Words post.</p></div>`;
-      return;
-    }
-    const total = allPosts.length;
-    const count = Math.max(1, Math.ceil(total / postsPageSize));
-    if (postsPage > count) postsPage = count;
-    const start = (postsPage - 1) * postsPageSize;
-    const rows = allPosts.slice(start, start + postsPageSize).map(postRowHTML).join("");
-    postsTable.innerHTML = `
-      <table class="data-table">
-        <thead>
-          <tr><th>Title (H1)</th><th>Words</th><th>Category</th><th>Date</th><th></th></tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-      ${pagerHTML(total, count)}`;
-
-    postsTable.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => {
-      const v = b.getAttribute("data-page");
-      if (v === "prev") postsPage = Math.max(1, postsPage - 1);
-      else if (v === "next") postsPage = Math.min(count, postsPage + 1);
-      else postsPage = +v;
-      renderPosts();
-    }));
-    const sizeSel = postsTable.querySelector("[data-page-size]");
-    if (sizeSel) sizeSel.addEventListener("change", () => { postsPageSize = +sizeSel.value; postsPage = 1; renderPosts(); });
-  }
-
-  /* ---------------- Categories ---------------- */
-  async function loadCategories() {
-    catsList.innerHTML = `<div class="empty-state"><span class="loading"></span></div>`;
-    const r = await fetch("/api/admin/blog-categories");
-    if (!r.ok) { catsList.innerHTML = `<div class="empty-state"><h3>Couldn't load categories</h3></div>`; return; }
-    const data = await r.json();
-    categories = data.categories || [];
-    renderCategories();
-  }
-
-  function renderCategories() {
-    if (categories.length === 0) {
-      catsList.innerHTML = `<p class="text-meta" style="padding:.5rem 0;">No categories yet — add one below.</p>`;
-      return;
-    }
-    catsList.innerHTML = categories.map(c => `
-      <div class="cat-item" data-cat-id="${c.id}">
-        <div class="cat-item__main">
-          <div class="cat-item__name">${esc(c.name)}<span class="cat-count">${c.post_count || 0} post${c.post_count === 1 ? "" : "s"}</span></div>
-          <div class="blog-path">/a-thousand-words/${esc(c.slug)}</div>
-          ${c.blurb ? `<p class="cat-item__blurb">${esc(c.blurb)}</p>` : `<p class="cat-item__blurb" style="opacity:.6;">No blurb set.</p>`}
-          <div data-cat-edit-slot></div>
-        </div>
-        <div class="cat-item__actions">
-          <button type="button" class="btn btn--ghost btn--sm" data-edit-cat="${c.id}">Edit</button>
-          <button type="button" class="btn btn--danger btn--sm" data-del-cat="${c.id}">Delete</button>
-        </div>
-      </div>`).join("");
-
-    catsList.querySelectorAll("[data-edit-cat]").forEach(btn =>
-      btn.addEventListener("click", () => toggleCatEdit(btn.getAttribute("data-edit-cat"))));
-    catsList.querySelectorAll("[data-del-cat]").forEach(btn =>
-      btn.addEventListener("click", () => confirmDeleteCat(btn.getAttribute("data-del-cat"))));
-  }
-
-  function toggleCatEdit(id) {
-    const item = catsList.querySelector(`[data-cat-id="${id}"]`);
-    const slot = item.querySelector("[data-cat-edit-slot]");
-    if (slot.dataset.open === "1") { slot.innerHTML = ""; slot.dataset.open = ""; return; }
-    const c = categories.find(x => x.id === id);
-    slot.dataset.open = "1";
-    slot.innerHTML = `
-      <div class="cat-edit">
-        <div class="field">
-          <label class="field__label">Name</label>
-          <input class="field__input" data-e-name type="text" value="${esc(c.name)}" />
-        </div>
-        <div class="field">
-          <label class="field__label">Slug <span class="text-meta">(/a-thousand-words/…)</span></label>
-          <input class="field__input" data-e-slug type="text" value="${esc(c.slug)}" />
-        </div>
-        <div class="field">
-          <label class="field__label">Header blurb</label>
-          <textarea class="field__textarea" data-e-blurb rows="2" placeholder="Short intro shown on the category page">${esc(c.blurb || "")}</textarea>
-        </div>
-        <div class="cat-edit__actions">
-          <button type="button" class="btn btn--primary btn--sm" data-e-save>Save</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-e-cancel>Cancel</button>
-        </div>
-      </div>`;
-    slot.querySelector("[data-e-cancel]").addEventListener("click", () => { slot.innerHTML = ""; slot.dataset.open = ""; });
-    slot.querySelector("[data-e-save]").addEventListener("click", async (e) => {
-      const patch = {
-        id,
-        name: slot.querySelector("[data-e-name]").value.trim(),
-        slug: slot.querySelector("[data-e-slug]").value.trim(),
-        blurb: slot.querySelector("[data-e-blurb]").value.trim(),
-      };
-      if (!patch.name) { alert("Name can't be empty."); return; }
-      e.target.disabled = true; e.target.textContent = "Saving…";
-      const r = await fetch("/api/admin/blog-categories", {
-        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
-      });
-      if (r.ok) { await loadCategories(); }
-      else { const d = await r.json().catch(() => ({})); e.target.disabled = false; e.target.textContent = "Save"; alert(d.error || "Save failed"); }
-    });
-  }
-
-  function confirmDeleteCat(id) {
-    const c = categories.find(x => x.id === id);
-    const n = c?.post_count || 0;
-    askConfirm({
-      title: "Delete this category?",
-      body: `Delete <strong>${esc(c?.name || "category")}</strong>?` +
-            (n > 0 ? ` Its <strong>${n} post${n === 1 ? "" : "s"}</strong> will become uncategorized (not deleted).` : "") +
-            ` This can't be undone.`,
-    }, async () => {
-      const r = await fetch(`/api/admin/blog-categories?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      if (!r.ok) throw new Error("delete failed");
-      await Promise.all([loadCategories(), loadPosts()]);
-    });
-  }
-
-  // Add category
-  const addBtn = document.querySelector("[data-add-cat]");
-  addBtn.addEventListener("click", async () => {
-    const name = document.querySelector("#new-cat-name").value.trim();
-    const blurb = document.querySelector("#new-cat-blurb").value.trim();
-    if (!name) { alert("Enter a category name."); return; }
-    addBtn.disabled = true; addBtn.textContent = "Adding…";
-    const r = await fetch("/api/admin/blog-categories", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, blurb }),
-    });
-    addBtn.disabled = false; addBtn.textContent = "Add category";
-    if (r.ok) {
-      document.querySelector("#new-cat-name").value = "";
-      document.querySelector("#new-cat-blurb").value = "";
-      await loadCategories();
-    } else {
-      const d = await r.json().catch(() => ({}));
-      alert(d.error || "Could not add category.");
-    }
-  });
-
-  /* ---------------- Targeted keywords ---------------- */
-  const kwList = document.querySelector("[data-kw-list]");
-  let keywords = [];
-
-  async function loadKeywords() {
-    kwList.innerHTML = `<div class="empty-state"><span class="loading"></span></div>`;
-    const r = await fetch("/api/admin/blog-categories?resource=keywords");
-    if (!r.ok) { kwList.innerHTML = `<div class="empty-state"><h3>Couldn't load keywords</h3></div>`; return; }
-    const data = await r.json();
-    if (data.setup_needed) {
-      keywords = [];
-      kwList.innerHTML = `<div class="empty-state"><h3>One setup step left</h3><p>${esc(data.message)}</p></div>`;
-      return;
-    }
-    keywords = data.keywords || [];
-    renderKeywords();
-  }
-
-  function renderKeywords() {
-    if (keywords.length === 0) {
-      kwList.innerHTML = `<p class="text-meta" style="padding:.25rem 0;">No keywords yet — add the terms you want the generator to target.</p>`;
-      return;
-    }
-    kwList.innerHTML = `<div class="kw-chips">` + keywords.map(k =>
-      `<span class="kw-chip">${esc(k.keyword)}<button type="button" class="kw-chip__x" data-del-kw="${k.id}" aria-label="Remove ${esc(k.keyword)}">×</button></span>`
-    ).join("") + `</div>`;
-    kwList.querySelectorAll("[data-del-kw]").forEach(btn =>
-      btn.addEventListener("click", async () => {
-        btn.disabled = true;
-        const r = await fetch(`/api/admin/blog-categories?resource=keywords&id=${encodeURIComponent(btn.getAttribute("data-del-kw"))}`, { method: "DELETE" });
-        if (r.ok) await loadKeywords(); else { btn.disabled = false; alert("Delete failed"); }
-      }));
-  }
-
-  const addKwBtn = document.querySelector("[data-add-kw]");
-  const newKwInput = document.querySelector("#new-kw");
-  async function addKeywords() {
-    const val = newKwInput.value.trim();
-    if (!val) { newKwInput.focus(); return; }
-    addKwBtn.disabled = true; addKwBtn.textContent = "Adding…";
-    const r = await fetch("/api/admin/blog-categories?resource=keywords", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ keyword: val }),
-    });
-    addKwBtn.disabled = false; addKwBtn.textContent = "Add";
-    if (r.ok) { newKwInput.value = ""; await loadKeywords(); }
-    else { const d = await r.json().catch(() => ({})); alert(d.error || "Could not add keyword(s)."); }
-  }
-  addKwBtn.addEventListener("click", addKeywords);
-  newKwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addKeywords(); } });
-
-  /* ---------------- Check for redirects ---------------- */
-  const redirectBtn = document.querySelector("[data-check-redirects]");
-  const redirectStatus = document.querySelector("[data-redirect-status]");
-  redirectBtn.addEventListener("click", async () => {
-    redirectBtn.disabled = true;
-    const orig = redirectBtn.textContent;
-    redirectBtn.textContent = "Checking…";
-    redirectStatus.textContent = "";
-    try {
-      const r = await fetch("/api/admin/blog-posts?task=check-redirects", { method: "POST" });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Check failed");
-      const changed = (d.added || 0) + (d.updated || 0);
-      redirectStatus.style.color = "#2F7A4F";
-      redirectStatus.textContent = changed
-        ? `✓ Added ${d.added} · updated ${d.updated} redirect(s) — deploying`
-        : `✓ No new redirects needed (${d.total || 0} in place)`;
-    } catch (err) {
-      redirectStatus.style.color = "#B4462F";
-      redirectStatus.textContent = err.message || "Check failed";
-    } finally {
-      redirectBtn.disabled = false;
-      redirectBtn.textContent = orig;
-    }
-  });
-
-  loadPosts();
-  loadCategories();
-  loadKeywords();
 </script>
 <script src="/admin/admin-shell.js"></script>
 

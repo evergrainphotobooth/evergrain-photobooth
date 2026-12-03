@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gallery — Evergrain CMS</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/admin/admin.css" />
+<link rel="icon" type="image/png" href="/assets/img/evergrain_favicon.png" />
+<style>
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
+  .card-head__meta { font-size:.85rem; color:var(--gray-500); margin:.15rem 0 0; }
+  .g-actions { display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
+  .g-status { font-size:.82rem; color:var(--gray-600); }
+
+  .g-row { border:1px solid var(--line,#ece7df); border-radius:14px; padding:1rem; margin-bottom:1rem; background:#fff; }
+  .g-row__head { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:.85rem; }
+  .g-row__title { font-weight:600; font-size:.95rem; margin-right:.25rem; }
+  .g-row__spacer { flex:1; }
+  .g-field { display:flex; align-items:center; gap:.4rem; font-size:.82rem; color:var(--gray-600); }
+  .g-field .field__select { width:auto; padding:.4rem 1.8rem .4rem .6rem; margin:0; }
+
+  /* segmented direction toggle */
+  .seg { display:inline-flex; border:1px solid var(--line,#ddd6c9); border-radius:8px; overflow:hidden; }
+  .seg__btn { font:inherit; font-size:.8rem; padding:.4rem .7rem; background:#fff; color:var(--gray-600); border:0; cursor:pointer; }
+  .seg__btn + .seg__btn { border-left:1px solid var(--line,#ddd6c9); }
+  .seg__btn.is-on { background:var(--evergreen,#1F4332); color:#fff; }
+
+  .icon-btn { font:inherit; font-size:.75rem; border:1px solid var(--line,#ddd6c9); background:#fff; color:var(--gray-600); border-radius:7px; padding:.3rem .55rem; cursor:pointer; }
+  .icon-btn:hover { border-color:var(--brass,#a47a2a); color:var(--brass,#a47a2a); }
+  .icon-btn--danger:hover { border-color:#B4462F; color:#B4462F; }
+  .icon-btn:disabled { opacity:.35; cursor:default; }
+
+  .g-imgs { display:flex; gap:.5rem; overflow-x:auto; padding:.25rem; align-items:center; min-height:96px; background:var(--wash,#f7f4ee); border-radius:10px; }
+  .g-imgs::-webkit-scrollbar { height:8px; } .g-imgs::-webkit-scrollbar-thumb { background:#d8cfbf; border-radius:8px; }
+  .g-img { position:relative; flex:0 0 auto; height:84px; border-radius:7px; overflow:hidden; background:#ece2d0; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  .g-img img { height:100%; width:auto; display:block; }
+  .g-img__bar { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; gap:2px; padding:2px; background:linear-gradient(transparent, rgba(0,0,0,.55)); opacity:0; transition:.12s; }
+  .g-img:hover .g-img__bar { opacity:1; }
+  .g-img__btn { border:0; background:rgba(255,255,255,.85); color:#1a1410; width:20px; height:20px; border-radius:5px; font-size:.75rem; line-height:1; cursor:pointer; display:grid; place-items:center; }
+  .g-img__btn:hover { background:#fff; }
+  .g-img__btn--del:hover { background:#B4462F; color:#fff; }
+  .g-add-tile { flex:0 0 auto; height:84px; width:84px; border:2px dashed var(--line,#d8cfbf); border-radius:7px; background:transparent; color:var(--gray-500); cursor:pointer; font-size:.74rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; }
+  .g-add-tile:hover { border-color:var(--brass,#a47a2a); color:var(--brass,#a47a2a); }
+  .g-add-tile span { font-size:1.3rem; line-height:1; }
+  .g-empty { color:var(--gray-500); font-size:.84rem; padding:.3rem .5rem; }
+
+  /* picker modal */
+  .g-picker { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:1.5rem; background:rgba(20,17,13,.55); }
+  .g-picker.is-open { display:flex; }
+  .g-picker__panel { background:#fff; border-radius:16px; width:min(860px,96vw); max-height:88vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.3); }
+  .g-picker__head { display:flex; align-items:center; gap:1rem; padding:1rem 1.2rem; border-bottom:1px solid var(--line,#ece7df); }
+  .g-tabs { display:inline-flex; gap:.3rem; }
+  .g-tab { font:inherit; font-size:.85rem; padding:.45rem .8rem; border:1px solid var(--line,#ddd6c9); background:#fff; border-radius:8px; cursor:pointer; color:var(--gray-700); }
+  .g-tab.is-on { background:var(--ink,#1a1410); color:#fff; border-color:var(--ink,#1a1410); }
+  .g-picker__close { margin-left:auto; border:0; background:transparent; font-size:1.5rem; cursor:pointer; color:var(--gray-500); }
+  .g-picker__body { padding:1.1rem 1.2rem; overflow:auto; }
+  .g-picker__foot { padding:.9rem 1.2rem; border-top:1px solid var(--line,#ece7df); display:flex; align-items:center; gap:.8rem; justify-content:flex-end; }
+  .g-drop { border:2px dashed var(--line,#d8cfbf); border-radius:12px; padding:1.5rem; text-align:center; color:var(--gray-600); cursor:pointer; }
+  .g-drop.is-over { border-color:var(--brass,#a47a2a); background:var(--wash,#faf7f1); }
+  .g-pick-controls { display:flex; gap:.6rem; margin-bottom:.9rem; flex-wrap:wrap; }
+  .g-pick-controls .field__select, .g-pick-controls .field__input { width:auto; padding:.45rem .6rem; margin:0; }
+  .g-pick-controls .field__input { min-width:200px; }
+  .g-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:.6rem; }
+  .g-pick { position:relative; border:2px solid transparent; border-radius:9px; overflow:hidden; cursor:pointer; background:#ece2d0; aspect-ratio:1; }
+  .g-pick img { width:100%; height:100%; object-fit:cover; display:block; }
+  .g-pick.is-sel { border-color:var(--brass,#a47a2a); }
+  .g-pick__check { position:absolute; top:5px; right:5px; width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.85); display:grid; place-items:center; font-size:.7rem; color:#1a1410; }
+  .g-pick.is-sel .g-pick__check { background:var(--brass,#a47a2a); color:#fff; }
+  .g-pick__name { position:absolute; left:0; right:0; bottom:0; font-size:.62rem; color:#fff; background:rgba(0,0,0,.5); padding:.15rem .3rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+</style>
+</head>
+<body>
+
+<div data-admin-shell data-page="pages" data-title="Gallery"></div>
+
+<div data-admin-page-content hidden>
+
+  <p style="margin:0 0 1rem;"><a href="/admin/pages" class="btn btn--ghost btn--sm">← All pages</a></p>
+
+  <div class="admin-card">
+    <div class="card-head">
+      <div>
+        <h2 class="admin-card__title" style="margin:0;">Gallery rows</h2>
+        <p class="card-head__meta">Each row is a scrolling marquee on the public <a href="/gallery" target="_blank" rel="noopener">gallery page</a>. Drag photos in, set the row's shape &amp; scroll direction, then Save.</p>
+      </div>
+      <div class="g-actions">
+        <span class="g-status" data-status></span>
+        <button type="button" class="btn btn--ghost btn--sm" data-add-row>+ Add row</button>
+        <button type="button" class="btn btn--primary btn--sm" data-save disabled>Save changes</button>
+      </div>
+    </div>
+
+    <div data-rows><div class="empty-state"><span class="loading"></span></div></div>
+  </div>
+
+</div>
+
+<!-- Add-photos picker -->
+<div class="g-picker" data-picker role="dialog" aria-modal="true" aria-label="Add photos">
+  <div class="g-picker__panel">
+    <div class="g-picker__head">
+      <div class="g-tabs">
+        <button type="button" class="g-tab is-on" data-tab="upload">Upload new</button>
+        <button type="button" class="g-tab" data-tab="bucket">Choose from bucket</button>
+      </div>
+      <button type="button" class="g-picker__close" data-picker-close aria-label="Close">&times;</button>
+    </div>
+    <div class="g-picker__body">
+      <!-- Upload tab -->
+      <div data-tab-panel="upload">
+        <label class="g-drop" data-drop>
+          <input type="file" accept="image/*" multiple hidden data-file-input />
+          <strong>Drop images here</strong> or click to upload.<br>
+          <span class="text-meta">They go straight into <code>images/gallery/</code> and get added to this row.</span>
+          <div data-upload-status style="margin-top:.6rem;"></div>
+        </label>
+      </div>
+      <!-- Bucket tab -->
+      <div data-tab-panel="bucket" hidden>
+        <div class="g-pick-controls">
+          <select class="field__select" data-pick-folder><option value="">All folders</option></select>
+          <input class="field__input" type="search" placeholder="Search filename…" data-pick-search />
+          <button type="button" class="btn btn--ghost btn--sm" data-pick-refresh>Refresh</button>
+        </div>
+        <div class="g-grid" data-pick-grid><div class="empty-state"><span class="loading"></span></div></div>
+      </div>
+    </div>
+    <div class="g-picker__foot">
+      <span class="g-status" data-pick-count></span>
+      <button type="button" class="btn btn--ghost btn--sm" data-picker-cancel>Cancel</button>
+      <button type="button" class="btn btn--primary btn--sm" data-pick-add disabled>Add to row</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = "/api/admin/upload-image";
+  const R2 = "https://pub-09ff8dfde6ef4e79bf4d6b9a00d6737d.r2.dev";
+  const GALLERY_PREFIX = "images/gallery/";
+  const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const $ = (s, r=document) => r.querySelector(s);
+
+  const call = async (body) => {
+    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+    return d;
+  };
+
+  const encKey = (key) => key.split("/").map(encodeURIComponent).join("/");
+  const baseOf = (key) => key.split("/").pop();
+  const fullUrl = (key) => `${R2}/${encKey(key)}`;
+  const thumbUrl = (key) => key.startsWith(GALLERY_PREFIX) ? `${R2}/thumbs/gallery/${encodeURIComponent(baseOf(key))}` : fullUrl(key);
+
+  const FMT_LABEL = { "2x6":"2×6 strips", "4x6":"4×6 portrait", "6x4":"6×4 landscape" };
+
+  let config = { rows: [] };
+  let dirty = false;
+  const statusEl = $("[data-status]");
+  const saveBtn = $("[data-save]");
+  const rowsEl = $("[data-rows]");
+
+  function markDirty(on = true) { dirty = on; saveBtn.disabled = !on; if (on) { statusEl.textContent = "Unsaved changes"; statusEl.style.color = "#B4462F"; } }
+
+  /* ---------------- Load ---------------- */
+  async function load() {
+    rowsEl.innerHTML = `<div class="empty-state"><span class="loading"></span></div>`;
+    try {
+      const d = await call({ action:"assets-gallery-get" });
+      config = d.config && Array.isArray(d.config.rows) ? d.config : { rows: [] };
+    } catch (e) {
+      rowsEl.innerHTML = `<div class="empty-state"><h3>Couldn't load the gallery config</h3><p>${esc(e.message)}</p></div>`;
+      return;
+    }
+    render();
+    markDirty(false);
+    statusEl.textContent = "";
+  }
+
+  /* ---------------- Render ---------------- */
+  function render() {
+    if (!config.rows.length) {
+      rowsEl.innerHTML = `<div class="empty-state"><h3>No rows yet.</h3><p>Click “+ Add row” to create your first marquee row.</p></div>`;
+      return;
+    }
+    rowsEl.innerHTML = config.rows.map((row, i) => rowHTML(row, i)).join("");
+    config.rows.forEach((row, i) => wireRow(rowsEl.children[i], i));
+  }
+
+  function rowHTML(row, i) {
+    const imgs = (row.images || []).map((key, j) => `
+      <div class="g-img" title="${esc(baseOf(key))}">
+        <img src="${esc(thumbUrl(key))}" onerror="this.onerror=null;this.src='${esc(fullUrl(key))}'" alt="" loading="lazy" />
+        <div class="g-img__bar">
+          <button type="button" class="g-img__btn" data-move-img="${j}" data-dir="-1" aria-label="Move left" ${j===0?"disabled":""}>‹</button>
+          <button type="button" class="g-img__btn g-img__btn--del" data-del-img="${j}" aria-label="Remove">×</button>
+          <button type="button" class="g-img__btn" data-move-img="${j}" data-dir="1" aria-label="Move right" ${j===(row.images.length-1)?"disabled":""}>›</button>
+        </div>
+      </div>`).join("");
+    return `
+      <div class="g-row" data-row="${i}">
+        <div class="g-row__head">
+          <span class="g-row__title">Row ${i+1}</span>
+          <label class="g-field">Shape
+            <select class="field__select" data-row-format>
+              ${Object.keys(FMT_LABEL).map(f => `<option value="${f}"${row.format===f?" selected":""}>${FMT_LABEL[f]}</option>`).join("")}
+            </select>
+          </label>
+          <div class="g-field">Scroll
+            <div class="seg" data-row-dir>
+              <button type="button" class="seg__btn ${row.direction==='left'?'is-on':''}" data-dir="left">← Left</button>
+              <button type="button" class="seg__btn ${row.direction==='right'?'is-on':''}" data-dir="right">Right →</button>
+            </div>
+          </div>
+          <div class="g-row__spacer"></div>
+          <button type="button" class="icon-btn" data-row-move="-1" aria-label="Move row up" ${i===0?"disabled":""}>↑</button>
+          <button type="button" class="icon-btn" data-row-move="1" aria-label="Move row down" ${i===config.rows.length-1?"disabled":""}>↓</button>
+          <button type="button" class="icon-btn icon-btn--danger" data-row-del aria-label="Delete row">Delete row</button>
+        </div>
+        <div class="g-imgs">
+          ${imgs || `<span class="g-empty">No photos yet — add some →</span>`}
+          <button type="button" class="g-add-tile" data-add-img><span>+</span>Add photos</button>
+        </div>
+      </div>`;
+  }
+
+  function wireRow(el, i) {
+    const row = config.rows[i];
+    $("[data-row-format]", el).addEventListener("change", (e) => { row.format = e.target.value; markDirty(); });
+    el.querySelectorAll("[data-row-dir] [data-dir]").forEach(b =>
+      b.addEventListener("click", () => { row.direction = b.getAttribute("data-dir"); markDirty(); render(); }));
+    $("[data-row-del]", el).addEventListener("click", () => { config.rows.splice(i,1); markDirty(); render(); });
+    el.querySelectorAll("[data-row-move]").forEach(b =>
+      b.addEventListener("click", () => moveRow(i, +b.getAttribute("data-row-move"))));
+    el.querySelectorAll("[data-del-img]").forEach(b =>
+      b.addEventListener("click", () => { row.images.splice(+b.getAttribute("data-del-img"),1); markDirty(); render(); }));
+    el.querySelectorAll("[data-move-img]").forEach(b =>
+      b.addEventListener("click", () => moveImg(i, +b.getAttribute("data-move-img"), +b.getAttribute("data-dir"))));
+    $("[data-add-img]", el).addEventListener("click", () => openPicker(i));
+  }
+
+  function moveRow(i, dir) { const j = i+dir; if (j<0||j>=config.rows.length) return; [config.rows[i],config.rows[j]]=[config.rows[j],config.rows[i]]; markDirty(); render(); }
+  function moveImg(ri, i, dir) { const arr = config.rows[ri].images; const j=i+dir; if (j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; markDirty(); render(); }
+
+  $("[data-add-row]").addEventListener("click", () => {
+    const dir = config.rows.length % 2 === 0 ? "left" : "right";
+    config.rows.push({ id:`row-${Date.now().toString(36)}`, format:"6x4", direction:dir, images:[] });
+    markDirty(); render();
+    rowsEl.lastElementChild?.scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+
+  /* ---------------- Save ---------------- */
+  saveBtn.addEventListener("click", async () => {
+    saveBtn.disabled = true; const orig = saveBtn.textContent; saveBtn.textContent = "Saving…";
+    statusEl.style.color = "var(--gray-600)"; statusEl.textContent = "Saving…";
+    try {
+      await call({ action:"assets-gallery-save", config });
+      statusEl.style.color = "#2F7A4F"; statusEl.textContent = "✓ Saved — live on the site in about a minute.";
+      dirty = false;
+    } catch (e) {
+      statusEl.style.color = "#B4462F"; statusEl.textContent = e.message || "Save failed";
+      saveBtn.disabled = false;
+    } finally { saveBtn.textContent = orig; }
+  });
+  window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ================= Picker ================= */
+  const picker = $("[data-picker]");
+  let pickRow = -1;              // row index the picker targets
+  let selected = new Set();      // selected bucket keys
+  let bucket = [];              // cached bucket listing
+
+  function openPicker(rowIndex) {
+    pickRow = rowIndex; selected = new Set();
+    switchTab("upload");
+    $("[data-upload-status]").innerHTML = "";
+    updatePickCount();
+    picker.classList.add("is-open");
+  }
+  function closePicker() { picker.classList.remove("is-open"); }
+  $("[data-picker-close]").addEventListener("click", closePicker);
+  $("[data-picker-cancel]").addEventListener("click", closePicker);
+  picker.addEventListener("click", (e) => { if (e.target === picker) closePicker(); });
+
+  function switchTab(name) {
+    picker.querySelectorAll("[data-tab]").forEach(t => t.classList.toggle("is-on", t.getAttribute("data-tab")===name));
+    picker.querySelectorAll("[data-tab-panel]").forEach(p => p.hidden = p.getAttribute("data-tab-panel")!==name);
+    if (name === "bucket" && !bucket.length) loadBucket();
+  }
+  picker.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => switchTab(t.getAttribute("data-tab"))));
+
+  function addKeysToRow(keys) {
+    if (!keys.length || pickRow < 0) return;
+    const row = config.rows[pickRow];
+    const have = new Set(row.images);
+    keys.forEach(k => { if (!have.has(k)) { row.images.push(k); have.add(k); } });
+    markDirty(); render();
+  }
+
+  /* ----- Bucket tab ----- */
+  async function loadBucket() {
+    const grid = $("[data-pick-grid]");
+    grid.innerHTML = `<div class="empty-state"><span class="loading"></span></div>`;
+    try {
+      const d = await call({ action:"assets-list" });
+      bucket = (d.items || []).filter(i => i.type === "image");
+    } catch (e) {
+      grid.innerHTML = `<div class="empty-state"><h3>Couldn't list the bucket</h3><p>${esc(e.message)}</p></div>`;
+      return;
+    }
+    const folders = [...new Set(bucket.map(i => i.folder).filter(Boolean))].sort();
+    const sel = $("[data-pick-folder]");
+    sel.innerHTML = `<option value="">All folders</option>` + folders.map(f => `<option value="${esc(f)}"${f===GALLERY_PREFIX.slice(0,-1)?" selected":""}>${esc(f)}</option>`).join("");
+    renderBucket();
+  }
+  function renderBucket() {
+    const grid = $("[data-pick-grid]");
+    const f = $("[data-pick-folder]").value, q = $("[data-pick-search]").value.trim().toLowerCase();
+    const list = bucket.filter(i => (!f || i.folder === f) && (!q || i.key.toLowerCase().includes(q)));
+    if (!list.length) { grid.innerHTML = `<div class="empty-state"><p>No images match.</p></div>`; return; }
+    grid.innerHTML = list.map(i => `
+      <div class="g-pick ${selected.has(i.key)?"is-sel":""}" data-key="${esc(i.key)}">
+        <img src="${esc(thumbUrl(i.key))}" onerror="this.onerror=null;this.src='${esc(i.url)}'" alt="" loading="lazy" />
+        <span class="g-pick__check">${selected.has(i.key)?"✓":""}</span>
+        <span class="g-pick__name">${esc(i.name)}</span>
+      </div>`).join("");
+    grid.querySelectorAll("[data-key]").forEach(c => c.addEventListener("click", () => {
+      const k = c.getAttribute("data-key");
+      if (selected.has(k)) selected.delete(k); else selected.add(k);
+      c.classList.toggle("is-sel"); c.querySelector(".g-pick__check").textContent = selected.has(k) ? "✓" : "";
+      updatePickCount();
+    }));
+  }
+  $("[data-pick-folder]").addEventListener("change", renderBucket);
+  $("[data-pick-search]").addEventListener("input", renderBucket);
+  $("[data-pick-refresh]").addEventListener("click", () => { bucket = []; loadBucket(); });
+  function updatePickCount() { const n = selected.size; $("[data-pick-count]").textContent = n ? `${n} selected` : ""; $("[data-pick-add]").disabled = !n; }
+  $("[data-pick-add]").addEventListener("click", () => { addKeysToRow([...selected]); closePicker(); });
+
+  /* ----- Upload tab (straight to images/gallery/) ----- */
+  const PROXY_MAX = 3 * 1024 * 1024;
+  const toBase64 = (file) => new Promise((ok,bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]||""); fr.onerror = () => bad(new Error("couldn't read file")); fr.readAsDataURL(file); });
+  let corsTried = false;
+  async function directPut(key, file, ct) {
+    const { uploadUrl } = await call({ action:"assets-presign", key, contentType:ct });
+    const r = await fetch(uploadUrl, { method:"PUT", headers:{ "Content-Type":ct }, body:file });
+    if (!r.ok) throw new Error(`upload failed (${r.status})`);
+  }
+  async function uploadOne(key, file) {
+    const ct = file.type || "application/octet-stream";
+    try { return await directPut(key, file, ct); } catch (e) { if (!(e instanceof TypeError)) throw e; }
+    if (!corsTried) { corsTried = true; try { await call({ action:"assets-cors" }); } catch {} try { return await directPut(key, file, ct); } catch (e) { if (!(e instanceof TypeError)) throw e; } }
+    if (file.size <= PROXY_MAX) { await call({ action:"assets-upload", key, contentType:ct, data: await toBase64(file) }); return; }
+    throw new Error("blocked by R2 CORS (files ≤ 3 MB still upload via fallback).");
+  }
+  // A lightweight gallery thumbnail (longest side ≤ 1400px) so the public page stays fast.
+  async function makeThumb(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return null;
+    const max = 1400, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (s >= 1) { bmp.close?.(); return null; }
+    const w = Math.round(bmp.width*s), h = Math.round(bmp.height*s);
+    const c = document.createElement("canvas"); c.width=w; c.height=h;
+    c.getContext("2d").drawImage(bmp, 0, 0, w, h); bmp.close?.();
+    return await new Promise((ok) => c.toBlob(b => ok(b), "image/jpeg", 0.82));
+  }
+  const safeName = (n) => n.replace(/[^\w.\-&() ]+/g, "_").replace(/\s+/g, "_");
+
+  async function uploadFiles(files) {
+    files = [...files].filter(f => /^image\//.test(f.type));
+    if (!files.length) return;
+    const statusBox = $("[data-upload-status]");
+    const added = [];
+    for (let i=0;i<files.length;i++) {
+      const file = files[i];
+      const name = safeName(file.name);
+      const key = GALLERY_PREFIX + name;
+      statusBox.innerHTML = `<span class="loading"></span> Uploading ${esc(name)} (${i+1}/${files.length})…`;
+      try {
+        await uploadOne(key, file);
+        const thumb = await makeThumb(file);
+        if (thumb) { try { await uploadOne(`thumbs/gallery/${name}`, thumb); } catch {} }
+        added.push(key);
+      } catch (e) {
+        statusBox.innerHTML = `<span style="color:#B4462F;">${esc(name)}: ${esc(e.message)}</span>`;
+        break;
+      }
+    }
+    if (added.length) {
+      statusBox.innerHTML = `<span class="loading"></span> Updating site manifest…`;
+      try { await call({ action:"assets-sync-site", folders:[GALLERY_PREFIX.slice(0,-1)] }); } catch {}
+      addKeysToRow(added);
+      bucket = []; // force picker refresh next time
+      statusBox.innerHTML = `<span style="color:#2F7A4F;">✓ Added ${added.length} photo${added.length===1?"":"s"} to Row ${pickRow+1}. Remember to Save.</span>`;
+    }
+  }
+  const drop = $("[data-drop]"), fileInput = $("[data-file-input]");
+  fileInput.addEventListener("change", () => { uploadFiles(fileInput.files); fileInput.value=""; });
+  ["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("is-over"); }));
+  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("is-over"); }));
+  drop.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) uploadFiles(e.dataTransfer.files); });
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picker.classList.contains("is-open")) closePicker(); });
+
+  load();
+</script>
+<script src="/admin/admin-shell.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "id": "row-2x6",
+      "format": "2x6",
+      "direction": "left",
+      "images": [
+        "images/gallery/2x6_Jenny_30th_11.jpg",
+        "images/gallery/2x6_N&V_wedding_10.jpg",
+        "images/gallery/2x6_V&J_wedding_9.jpg",
+        "images/gallery/2x6_Sandler_8.jpg",
+        "images/gallery/2x6_Sandler_7.jpg",
+        "images/gallery/2x6_SMPD_NNO_6.jpg",
+        "images/gallery/2x6_M&E_wedding_5.jpg",
+        "images/gallery/2x6_Sev_&_Lilia_4.jpg",
+        "images/gallery/2x6_hello_summer_3.jpg",
+        "images/gallery/2x6_wine_o_clock_2.jpg",
+        "images/gallery/2x6_Zoe_Bar_1.jpg"
+      ]
+    },
+    {
+      "id": "row-4x6",
+      "format": "4x6",
+      "direction": "right",
+      "images": [
+        "images/gallery/4x6_K&V_wedding_13.jpg",
+        "images/gallery/4x6_Jenny_30th_12.jpg",
+        "images/gallery/4x6_Halloween_11.jpg",
+        "images/gallery/4x6_Halloween_10.jpg",
+        "images/gallery/4x6_Sandler_9.jpg",
+        "images/gallery/4x6_Sandler_8.jpg",
+        "images/gallery/4x6_Sandler_7.jpg",
+        "images/gallery/4x6_Sandler_6.jpg",
+        "images/gallery/4x6_summer_2026_5.jpg",
+        "images/gallery/4x6_maddox_bach_4.jpg",
+        "images/gallery/4x6_maddox_bach_3.jpg",
+        "images/gallery/4x6_hello_summer_2.jpg",
+        "images/gallery/4x6_Zoe_Bar_1.jpg"
+      ]
+    },
+    {
+      "id": "row-6x4-a",
+      "format": "6x4",
+      "direction": "left",
+      "images": [
+        "images/gallery/6x4_K&V_wedding_13.jpg",
+        "images/gallery/6x4_V&J_wedding_11.jpg",
+        "images/gallery/6x4_M&C_wedding_9.jpg",
+        "images/gallery/6x4_Forgotten_Island_8.jpg",
+        "images/gallery/6x4_Dominic's_1st_birthday_6.jpg",
+        "images/gallery/6x4_Tiffani_&_Cyrus_4.jpg",
+        "images/gallery/6x4_Austins_1st_birthday_2.jpg",
+        "images/gallery/6x4_Family.jpg"
+      ]
+    },
+    {
+      "id": "row-6x4-b",
+      "format": "6x4",
+      "direction": "right",
+      "images": [
+        "images/gallery/6x4_N&V_wedding_12.jpg",
+        "images/gallery/6x4_M&C_wedding_10.jpg",
+        "images/gallery/6x4_wedding_9.jpg",
+        "images/gallery/6x4_M&E_wedding_7.jpg",
+        "images/gallery/6x4_Miles_Mila's_8th_birthday_5.jpg",
+        "images/gallery/6x4_Angeli_baby_shower_3.jpg",
+        "images/gallery/6x4_July_4th_Gilroy_1.jpg"
+      ]
+    }
+  ]
+}

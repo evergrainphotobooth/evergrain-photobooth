@@ -14,6 +14,7 @@ import { getJson, putJson } from "./github.js";
 // js/data/media-manifest.json, plus the thumbnail folders the site loads
 // (thumbs/<consumer>/<file>). Keep in sync with GALLERY_THUMBS in admin/assets.html.
 const MANIFEST_PATH = "js/data/media-manifest.json";
+const GALLERY_CONFIG_PATH = "js/data/gallery-rows.json";
 const SITE_FOLDERS = {
   "images/gallery": { manifestKey: "gallery", thumbs: ["thumbs/gallery", "thumbs/region-gallery"] },
 };
@@ -134,6 +135,24 @@ export async function handleAssets(req, res, b) {
         const results = {};
         for (const f of folders) results[f] = await syncManifest(f, cfg);
         return res.status(200).json({ ok: true, results });
+      }
+      case "assets-gallery-get": {
+        // The CMS-managed gallery layout (rows → format, direction, images).
+        const cur = await getJson(GALLERY_CONFIG_PATH);
+        return res.status(200).json({ ok: true, config: cur && cur.data ? cur.data : { rows: [] } });
+      }
+      case "assets-gallery-save": {
+        const incoming = b.config;
+        if (!incoming || !Array.isArray(incoming.rows)) return res.status(400).json({ error: "config.rows required" });
+        const rows = incoming.rows.map((r, i) => ({
+          id: String(r.id || `row-${i + 1}`).slice(0, 64),
+          format: ["2x6", "4x6", "6x4"].includes(r.format) ? r.format : "6x4",
+          direction: r.direction === "left" || r.direction === "right" ? r.direction : (i % 2 === 0 ? "left" : "right"),
+          images: Array.isArray(r.images) ? r.images.filter((k) => typeof k === "string" && k && !k.includes("..")).slice(0, 300) : [],
+        }));
+        const cur = await getJson(GALLERY_CONFIG_PATH);
+        await putJson(GALLERY_CONFIG_PATH, { rows }, cur ? cur.sha : undefined, "CMS: update gallery rows");
+        return res.status(200).json({ ok: true, rows: rows.length });
       }
       default:
         return res.status(400).json({ error: `Unknown assets action: ${b.action}` });
