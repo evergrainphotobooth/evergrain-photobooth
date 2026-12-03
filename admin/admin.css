@@ -182,6 +182,11 @@ button { font: inherit; cursor: pointer; }
   margin-bottom: 2.5rem;
 }
 .admin-card:last-child { margin-bottom: 0; }
+/* Page-header editor sits in its own wrapper; its card is that wrapper's
+   only child (so :last-child above zeroes its margin). Space the wrapper
+   instead, and let the inner card keep a flush bottom. */
+[data-page-header] { display: block; margin-bottom: 2.5rem; }
+[data-page-header] .admin-card { margin-bottom: 0; }
 .admin-card__title {
   font-family: var(--font-eyebrow);
   font-size: 0.7rem;
