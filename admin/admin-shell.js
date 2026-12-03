@@ -15,7 +15,6 @@
   const NAV = [
     { id: "dashboard", label: "Dashboard",            href: "/admin/dashboard", icon: iconDashboard() },
     { id: "pages",     label: "Pages",                href: "/admin/pages",     icon: iconPages() },
-    { id: "services",  label: "Our Services",         href: "/admin/services",  icon: iconServices() },
     { id: "assets",    label: "Assets",               href: "/admin/assets",    icon: iconAssets() },
     { id: "inquiries", label: "Inquiries",            href: "/admin/inquiries", icon: iconInquiries() },
     { id: "settings",  label: "General Information",  href: "/admin/settings",  icon: iconSettings() },
