@@ -59,7 +59,7 @@
   .g-picker__close { margin-left:auto; border:0; background:transparent; font-size:1.5rem; cursor:pointer; color:var(--gray-500); }
   .g-picker__body { padding:1.1rem 1.2rem; overflow:auto; }
   .g-picker__foot { padding:.9rem 1.2rem; border-top:1px solid var(--line,#ece7df); display:flex; align-items:center; gap:.8rem; justify-content:flex-end; }
-  .g-drop { border:2px dashed var(--line,#d8cfbf); border-radius:12px; padding:1.5rem; text-align:center; color:var(--gray-600); cursor:pointer; }
+  .g-drop { display:block; border:2px dashed var(--line,#d8cfbf); border-radius:12px; padding:1.75rem 1.5rem; text-align:center; color:var(--gray-600); cursor:pointer; line-height:1.7; }
   .g-drop.is-over { border-color:var(--brass,#a47a2a); background:var(--wash,#faf7f1); }
   .g-pick-controls { display:flex; gap:.6rem; margin-bottom:.9rem; flex-wrap:wrap; }
   .g-pick-controls .field__select, .g-pick-controls .field__input { width:auto; padding:.45rem .6rem; margin:0; }
@@ -290,6 +290,10 @@
   function switchTab(name) {
     picker.querySelectorAll("[data-tab]").forEach(t => t.classList.toggle("is-on", t.getAttribute("data-tab")===name));
     picker.querySelectorAll("[data-tab-panel]").forEach(p => p.hidden = p.getAttribute("data-tab-panel")!==name);
+    // "Add to row" + count apply only to the bucket picker (uploads auto-add).
+    const bucketOnly = name === "bucket";
+    $("[data-pick-add]").style.display = bucketOnly ? "" : "none";
+    $("[data-pick-count]").style.display = bucketOnly ? "" : "none";
     if (name === "bucket" && !bucket.length) loadBucket();
   }
   picker.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => switchTab(t.getAttribute("data-tab"))));
