@@ -38,6 +38,17 @@
         el.textContent = s.tagline;
       });
     }
+    // Per-page hero header (H1 + subheader), keyed by data-cms-h1 / data-cms-lede.
+    if (s.pageHeaders) {
+      document.querySelectorAll("[data-cms-h1]").forEach(el => {
+        const v = s.pageHeaders[el.getAttribute("data-cms-h1")];
+        if (v && v.h1) el.textContent = v.h1;
+      });
+      document.querySelectorAll("[data-cms-lede]").forEach(el => {
+        const v = s.pageHeaders[el.getAttribute("data-cms-lede")];
+        if (v && v.lede) el.textContent = v.lede;
+      });
+    }
   } catch (err) {
     // Fail silently — baked-in HTML stays as fallback
   }

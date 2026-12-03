@@ -13,5 +13,23 @@
     "tiktok": "https://www.tiktok.com/@evergrainphotobooth",
     "pinterest": "https://www.pinterest.com/evergrainphotobooth/"
   },
-  "tagline": "The booth that belongs at every celebration. Designed for the moment. Made for keeps."
+  "tagline": "The booth that belongs at every celebration. Designed for the moment. Made for keeps.",
+  "pageHeaders": {
+    "gallery": {
+      "h1": "Moments worth keeping.",
+      "lede": "A look back at the moments we've been lucky to capture."
+    },
+    "blog": {
+      "h1": "A Thousand Words.",
+      "lede": "The Evergrain journal — real moments, planning tips, and behind-the-booth stories to help your next celebration feel effortless and look unforgettable."
+    },
+    "packages": {
+      "h1": "Every package stands on its own.",
+      "lede": "Setup, attendant, prints, and an online gallery — included from the start. Choose your tier, then add what makes it yours."
+    },
+    "addons": {
+      "h1": "Your event. Your finishing touches.",
+      "lede": "Add-ons let you shape the experience around your event — from the first tap to the final print."
+    }
+  }
 }

@@ -84,6 +84,9 @@
 
   <p style="margin:0 0 1rem;"><a href="/admin/pages" class="btn btn--ghost btn--sm">← All pages</a></p>
 
+  <div data-page-header="packages" data-ph-label="Packages" data-ph-path="/packages"></div>
+  <div data-page-header="addons" data-ph-label="Add-Ons" data-ph-path="/add-ons"></div>
+
   <p class="admin-help">
     Edit the three packages and all add-ons. Saving regenerates packages.html,
     add-ons.html, and the inquiry form's data — all four files commit atomically.
@@ -454,6 +457,7 @@ document.querySelector("[data-save]")?.addEventListener("click", async () => {
 load();
 </script>
 
+<script src="/admin/page-header-editor.js"></script>
 <script src="/admin/admin-shell.js"></script>
 </body>
 </html>
