@@ -1700,6 +1700,22 @@ a.area-pill:hover {
   transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
 }
 .filter-pill:hover { color: var(--evergreen); border-color: var(--evergreen); }
+/* Phones: blog categories become one swipeable row instead of a stack of
+   pills that pushes the posts a full screen down. */
+@media (max-width: 640px) {
+  .gallery-filters[data-blog-tabs] {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * 1.25rem);
+    padding: 2px 1.25rem;
+    margin-bottom: var(--space-lg);
+  }
+  .gallery-filters[data-blog-tabs]::-webkit-scrollbar { display: none; }
+  .gallery-filters[data-blog-tabs] .filter-pill { flex: 0 0 auto; white-space: nowrap; }
+}
 .filter-pill.is-active {
   background: var(--evergreen);
   color: var(--linen);
@@ -1735,8 +1751,12 @@ a.area-pill:hover {
   animation-direction: var(--dir, normal);
   will-change: transform;
 }
-/* Pause the whole row on hover, or while its lightbox is open. */
-.gm-row:hover .gm-track,
+/* Pause the whole row on hover, or while its lightbox is open. Hover only on
+   real pointers: on iPhone a tap leaves :hover stuck, freezing the row. */
+@media (hover: hover) and (pointer: fine) {
+  .gm-row:hover .gm-track { animation-play-state: paused; }
+  .gm-item:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(31, 36, 25, 0.18); }
+}
 .gm-row.is-frozen .gm-track { animation-play-state: paused; }
 .gm-item {
   flex: 0 0 auto;
@@ -1750,7 +1770,6 @@ a.area-pill:hover {
   transition: transform var(--dur-fast) var(--ease-out),
               box-shadow var(--dur-fast) var(--ease-out);
 }
-.gm-item:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(31, 36, 25, 0.18); }
 .gm-item img {
   height: 100%;
   width: 100%;
@@ -1766,6 +1785,37 @@ a.area-pill:hover {
 .gm-row--6x4 { --gm-h: clamp(150px, 24vw, 215px); }
 .gm-row--6x4 .gm-item { aspect-ratio: 6 / 4; }
 @keyframes gm-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Touch screens (phones/tablets): each row is a native, swipeable scroller
+   that js/gallery.js drifts by scrollLeft. Avoids iOS Safari's trouble with
+   a mask-image over a long transform-animated strip (stutter, blank tiles),
+   and lets visitors swipe. The edge fade becomes a gradient overlay. */
+.gal-marquees.gm--touch .gm-row {
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+.gal-marquees.gm--touch .gm-row::before,
+.gal-marquees.gm--touch .gm-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7%;
+  z-index: 1;
+  pointer-events: none;
+}
+.gal-marquees.gm--touch .gm-row::before { left: 0;  background: linear-gradient(90deg, var(--linen), rgba(244, 237, 224, 0)); }
+.gal-marquees.gm--touch .gm-row::after  { right: 0; background: linear-gradient(270deg, var(--linen), rgba(244, 237, 224, 0)); }
+.gal-marquees.gm--touch .gm-track {
+  width: auto;
+  animation: none;
+  will-change: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.gal-marquees.gm--touch .gm-track::-webkit-scrollbar { display: none; }
 
 /* Lightbox — enlarged photo on click. */
 .gm-lightbox {
@@ -1787,6 +1837,7 @@ a.area-pill:hover {
 .gm-lightbox__img {
   max-width: min(1100px, 92vw);
   max-height: 86vh;
+  max-height: 86dvh; /* iOS Safari: account for the toolbar */
   border-radius: var(--radius-md);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
   background: #fff;

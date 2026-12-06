@@ -62,6 +62,59 @@
     track.style.setProperty("--dir", dir === "right" ? "reverse" : "normal");
     const setWidth = track.scrollWidth / 2;
     track.style.setProperty("--dur", Math.max(24, setWidth / SPEED) + "s");
+    if (TOUCH) addDrifter(el, track, keys.length, dir);
+  }
+
+  /* ---------------- Touch screens ----------------
+     On phones/tablets each row is a native horizontal scroller (see
+     .gm--touch in pages.css). We drift it by scrollLeft at the same pace,
+     pause while the visitor touches or swipes, and wrap seamlessly between
+     the two identical copies of the items. */
+  const TOUCH = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RESUME_MS = 2500;
+  const drifters = [];
+  if (TOUCH) mount.classList.add("gm--touch");
+
+  function addDrifter(row, track, count, dir) {
+    const d = { row, track, count, step: dir === "right" ? -1 : 1, period: 0, pos: 0, set: -1, holdUntil: 0, touching: false, visible: true };
+    const measure = () => {
+      const items = track.children;
+      d.period = items[count] ? items[count].offsetLeft - items[0].offsetLeft : 0;
+    };
+    measure();
+    d.pos = d.step < 0 ? d.period : 0;
+    track.scrollLeft = d.set = Math.round(d.pos);
+    const hold = () => { d.holdUntil = performance.now() + RESUME_MS; };
+    track.addEventListener("touchstart", () => { d.touching = true; }, { passive: true });
+    track.addEventListener("touchend", () => { d.touching = false; hold(); }, { passive: true });
+    track.addEventListener("touchcancel", () => { d.touching = false; hold(); }, { passive: true });
+    track.addEventListener("scroll", () => {
+      // Ignore the scroll events our own drift causes; anything else is the visitor.
+      if (Math.abs(track.scrollLeft - d.set) > 2) { d.set = -1; hold(); }
+    }, { passive: true });
+    window.addEventListener("resize", measure);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { d.visible = e.isIntersecting; }).observe(row);
+    }
+    drifters.push(d);
+    if (drifters.length === 1 && !REDUCED) requestAnimationFrame(tick);
+  }
+
+  let last = 0;
+  function tick(now) {
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    for (const d of drifters) {
+      if (!d.period || !d.visible || d.touching || now < d.holdUntil || d.row.classList.contains("is-frozen")) continue;
+      if (d.set === -1) d.pos = d.track.scrollLeft; // pick up where the visitor left it
+      d.pos += d.step * SPEED * dt;
+      if (d.pos >= d.period) d.pos -= d.period;
+      if (d.pos < 0) d.pos += d.period;
+      d.track.scrollLeft = d.pos;
+      d.set = d.track.scrollLeft;
+    }
+    requestAnimationFrame(tick);
   }
 
   /* ---------------- Lightbox ---------------- */

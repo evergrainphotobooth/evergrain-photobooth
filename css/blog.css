@@ -143,6 +143,11 @@
 .blog-article__body th, .blog-article__body td { border: 1px solid rgba(92, 74, 53, 0.18); padding: .6rem .8rem; text-align: left; }
 .blog-article__body th { background: var(--linen, #f3efe8); }
 .blog-article__body h2 + ul { margin-top: -.2rem; } /* table-of-contents lists sit tight under their heading */
+/* Phones: wide tables scroll sideways in their own box instead of being cut off. */
+@media (max-width: 640px) {
+  .blog-article__body table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: .88rem; }
+  .blog-article__body th, .blog-article__body td { min-width: 7.5rem; }
+}
 
 /* Media figures — images already styled above; add video + responsive embeds */
 .blog-article__body figure.blog-media { margin: 1.8rem 0; }
