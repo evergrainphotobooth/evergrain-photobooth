@@ -18,6 +18,8 @@ const GALLERY_CONFIG_PATH = "js/data/gallery-rows.json";
 const SITE_FOLDERS = {
   "images/gallery": { manifestKey: "gallery", thumbs: ["thumbs/gallery", "thumbs/region-gallery"] },
   "images/add-ons": { manifestKey: "addons", thumbs: ["thumbs/addons"] },
+  // Homepage "Find us on Instagram" carousel (js/instagram.js) — videos too.
+  "images/instagram": { manifestKey: "instagram", thumbs: ["thumbs/instagram"], media: /\.(jpe?g|png|webp|avif|mp4|webm|mov|m4v)$/i },
 };
 const SITE_IMG_RE = /\.(jpe?g|png|webp|avif)$/i;
 const folderOf = (k) => (k.includes("/") ? k.slice(0, k.lastIndexOf("/")) : "");
@@ -30,7 +32,7 @@ async function syncManifest(folder, cfg) {
   if (!site) return { changed: false };
   const names = (await list(folder + "/", cfg))
     .map((o) => o.key.slice(folder.length + 1))
-    .filter((n) => n && !n.includes("/") && SITE_IMG_RE.test(n))
+    .filter((n) => n && !n.includes("/") && (site.media || SITE_IMG_RE).test(n))
     .sort();
   const cur = await getJson(MANIFEST_PATH);
   if (!cur) throw new Error("media-manifest.json not found in repo");

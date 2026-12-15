@@ -463,12 +463,15 @@
      pre-sized thumbnails from thumbs/<consumer>/<file>. Sizes match what
      js/gallery.js and js/region-gallery.js request (cover-cropped). */
   const SITE_FOLDER = "images/gallery";
+  // Every R2 folder the public site reads from media-manifest.json
+  // (keep in sync with SITE_FOLDERS in api/_lib/assets.js).
+  const SITE_FOLDERS = { "images/gallery": "Website gallery", "images/add-ons": "Add-ons page", "images/instagram": "Homepage Instagram section" };
   const GALLERY_THUMBS = {
     "thumbs/gallery":        { "2x6":[420,1260], "4x6":[620,930], "6x4":[900,600] },
     "thumbs/region-gallery": { "2x6":[280,840],  "4x6":[440,660], "6x4":[600,400] },
   };
   const folderOf = (k) => k.includes("/") ? k.slice(0, k.lastIndexOf("/")) : "";
-  const isSiteKey = (k) => folderOf(k) === SITE_FOLDER;
+  const isSiteKey = (k) => folderOf(k) in SITE_FOLDERS;
   async function makeThumb(file, w, h) {
     const bmp = await createImageBitmap(file);
     const s = Math.max(w / bmp.width, h / bmp.height);
@@ -482,19 +485,29 @@
   async function uploadSiteThumbs(key, file) {
     const name = key.split("/").pop();
     const fmt = (name.match(/^(\d+x\d+)_/i) || [])[1]?.toLowerCase();
-    if (!fmt || !/\.(jpe?g|png|webp|avif)$/i.test(name)) return;
+    if (folderOf(key) !== SITE_FOLDER || !fmt || !/\.(jpe?g|png|webp|avif)$/i.test(name)) return;
     for (const [dir, sizes] of Object.entries(GALLERY_THUMBS)) {
       if (!sizes[fmt]) continue;
       await uploadOne(`${dir}/${name}`, await makeThumb(file, ...sizes[fmt]));
     }
   }
-  async function syncSite(note) {
+  // Update the site's media list for the given folders (default: all).
+  // Syncs run one at a time so two never race to commit the same file.
+  let syncQueue = Promise.resolve();
+  function syncSite(folders = Object.keys(SITE_FOLDERS)) {
+    const run = syncQueue.then(() => syncSiteNow(folders));
+    syncQueue = run.catch(() => {});
+    return run;
+  }
+  async function syncSiteNow(folders) {
+    folders = [...new Set(folders)].filter(f => f in SITE_FOLDERS);
+    if (!folders.length) return "";
     try {
-      const d = await call({ action:"assets-sync-site", folders:[SITE_FOLDER] });
-      const r = d.results?.[SITE_FOLDER];
-      return r?.changed ? " Website gallery updated — live in about a minute." : "";
+      const d = await call({ action:"assets-sync-site", folders });
+      const updated = folders.filter(f => d.results?.[f]?.changed).map(f => SITE_FOLDERS[f]);
+      return updated.length ? ` ${updated.join(" and ")} updated — live in about a minute.` : "";
     } catch (e) {
-      return ` ⚠ Website gallery not updated: ${e.message}`;
+      return ` ⚠ Website not updated: ${e.message}`;
     }
   }
 
@@ -502,6 +515,7 @@
     if (!files.length) return;
     const folder = els.uploadFolder.value.trim().replace(/^\/+|\/+$/g, "");
     let done = 0, touchedSite = false;
+    const siteFolders = [folder];
     for (const file of files) {
       const key = (folder ? folder + "/" : "") + file.name;
       els.uploadStatus.innerHTML = `<div class="up-row"><span class="loading"></span> Uploading ${esc(file.name)} (${done+1}/${files.length})…</div>`;
@@ -510,14 +524,14 @@
         if (isSiteKey(key)) { touchedSite = true; await uploadSiteThumbs(key, file); }
         done++;
       } catch (e) {
-        const siteNote = touchedSite ? await syncSite() : "";
+        const siteNote = touchedSite ? await syncSite(siteFolders) : "";
         els.uploadStatus.innerHTML = `<div class="up-row" style="color:#B4462F;">${esc(file.name)}: ${esc(e.message)}${esc(siteNote)}</div>`;
         if (done) await load();
         return;
       }
     }
     if (touchedSite) els.uploadStatus.innerHTML = `<div class="up-row"><span class="loading"></span> Updating website gallery…</div>`;
-    const siteNote = touchedSite ? await syncSite() : "";
+    const siteNote = touchedSite ? await syncSite(siteFolders) : "";
     els.uploadStatus.innerHTML = `<div class="up-row" style="color:${/⚠/.test(siteNote) ? "#B4462F" : "#2F7A4F"};">✓ Uploaded ${done} file${done===1?"":"s"}.${esc(siteNote)}</div>`;
     els.fileInput.value = "";
     await load();
@@ -596,7 +610,7 @@
       let key = origKey;
       if (newKey && newKey !== origKey) { const d = await call({ action:"assets-rename", key: origKey, newKey }); key = d.key; }
       await call({ action:"assets-meta", key, metadata });
-      const siteNote = (key !== origKey && (isSiteKey(origKey) || isSiteKey(key))) ? await syncSite() : "";
+      const siteNote = (key !== origKey && (isSiteKey(origKey) || isSiteKey(key))) ? await syncSite([folderOf(origKey), folderOf(key)]) : "";
       status.style.color = /⚠/.test(siteNote) ? "#B4462F" : "#2F7A4F"; status.textContent = "Saved ✓" + siteNote;
       await load(); setTimeout(closeDrawer, 500);
     } catch (e) { status.style.color = "#B4462F"; status.textContent = e.message; }
@@ -614,7 +628,7 @@
     try {
       const key = pendingDel;
       await call({ action:"assets-delete", key });
-      const siteNote = isSiteKey(key) ? await syncSite() : "";
+      const siteNote = isSiteKey(key) ? await syncSite([folderOf(key)]) : "";
       closeConfirm();
       if (siteNote) els.uploadStatus.innerHTML = `<div class="up-row" style="color:${/⚠/.test(siteNote) ? "#B4462F" : "#2F7A4F"};">Deleted ${esc(key.split("/").pop())}.${esc(siteNote)}</div>`;
       await load();
@@ -624,6 +638,13 @@
 
   wireDrop();
   load();
+  // Catch up anything uploaded before the site sync covered its folder (or
+  // whose sync failed): quietly bring the site's media lists in line with R2.
+  syncSite().then(note => {
+    if (note && !els.uploadStatus.textContent.trim()) {
+      els.uploadStatus.innerHTML = `<div class="up-row" style="color:${/⚠/.test(note) ? "#B4462F" : "#2F7A4F"};">${esc(note.trim())}</div>`;
+    }
+  });
 </script>
 <script src="/admin/admin-shell.js"></script>
 

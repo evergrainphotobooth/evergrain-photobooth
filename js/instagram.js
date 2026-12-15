@@ -1,7 +1,8 @@
 /* =========================================================
    Homepage "Find us on Instagram" carousel.
 
-   Loads media from the Supabase media/images/instagram/ folder.
+   Loads media listed under "instagram" in js/data/media-manifest.json
+   (kept in sync with the R2 images/instagram/ folder by the CMS).
    Name each file after its Instagram shortcode — the part after
    /p/ or /reel/ in the post URL, e.g. a post at
    instagram.com/p/C8xYabc123/ becomes "C8xYabc123.mp4" (video)
@@ -12,8 +13,6 @@
    • Every card links out to its Instagram post in a new tab.
    • The whole section stays hidden until at least one post exists.
 
-   The key below is the public "anon" key; it's safe to expose and
-   is scoped (by a storage policy) to listing this folder.
    ========================================================= */
 (function () {
   const section = document.querySelector("[data-ig-section]");
@@ -51,7 +50,7 @@
   const card = (name) => {
     const media = VIDEO.test(name)
       ? `<video class="ig-card__media" src="${objectUrl(name)}" muted loop playsinline preload="metadata"></video>`
-      : `<img class="ig-card__media" src="${imgThumb(name)}" alt="Evergrain Photobooth on Instagram" loading="lazy" />`;
+      : `<img class="ig-card__media" src="${imgThumb(name)}" data-full="${objectUrl(name)}" onerror="this.onerror=null;this.src=this.dataset.full" alt="Evergrain Photobooth on Instagram" loading="lazy" />`;
     return `<a class="ig-card" href="${postUrl(name)}" target="_blank" rel="noopener noreferrer" aria-label="View this post on Instagram">${media}${BADGE}</a>`;
   };
 
