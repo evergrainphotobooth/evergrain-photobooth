@@ -8,7 +8,7 @@
 
 import { list, head, del, copy, put, presignPut, putBucketCors, publicUrl, r2cfg, r2Configured } from "./r2.js";
 
-import { getJson, putJson } from "./github.js";
+import { getJson, putJson, commitMultiple } from "./github.js";
 
 // R2 folders whose contents the public site reads from the committed
 // js/data/media-manifest.json, plus the thumbnail folders the site loads
@@ -37,10 +37,47 @@ async function syncManifest(folder, cfg) {
   const before = cur.data[site.manifestKey] || [];
   if (JSON.stringify(before) === JSON.stringify(names)) return { changed: false, count: names.length };
   cur.data[site.manifestKey] = names;
-  await putJson(MANIFEST_PATH, cur.data, cur.sha, `CMS: sync ${site.manifestKey} manifest with R2 (${names.length} files)`);
   const added = names.filter((n) => !before.includes(n));
   const removed = before.filter((n) => !names.includes(n));
-  return { changed: true, count: names.length, added, removed };
+  const files = [{ path: MANIFEST_PATH, content: JSON.stringify(cur.data, null, 2) + "\n" }];
+
+  // The gallery page draws only the CMS row layout (gallery-rows.json), so new
+  // uploads must be placed in it too, and deleted files taken out. Photos the
+  // owner removed from a row on purpose aren't in `added`, so they stay hidden.
+  let placed = [], unplaced = [];
+  if (folder === "images/gallery") {
+    const rowsFile = await getJson(GALLERY_CONFIG_PATH);
+    if (rowsFile && Array.isArray(rowsFile.data?.rows) && rowsFile.data.rows.length) {
+      ({ placed, unplaced } = placeInRows(rowsFile.data.rows, folder, added, removed));
+      if (placed.length || removed.length) {
+        files.push({ path: GALLERY_CONFIG_PATH, content: JSON.stringify(rowsFile.data, null, 2) + "\n" });
+      }
+    }
+  }
+  await commitMultiple(files, `CMS: sync ${site.manifestKey} with R2 (${names.length} files${placed.length ? `, +${placed.length} on gallery page` : ""})`);
+  return { changed: true, count: names.length, added, removed, placed, unplaced };
+}
+
+// Mutates `rows`: drops removed files, and puts each added file at the front
+// of the first row whose format matches its "<size>_" prefix, highest
+// trailing index first (rows lead with the newest photo).
+function placeInRows(rows, folder, added, removed) {
+  const gone = new Set(removed.map((n) => `${folder}/${n}`));
+  for (const r of rows) r.images = (r.images || []).filter((k) => !gone.has(k));
+  const inRows = new Set(rows.flatMap((r) => r.images));
+  const idx = (n) => Number((n.match(/_(\d+)\.[^.]+$/) || [])[1] || 0);
+  const placed = [], unplaced = [];
+  for (const n of [...added].sort((a, b) => idx(a) - idx(b))) { // ascending → unshift leaves highest first
+    const key = `${folder}/${n}`;
+    if (inRows.has(key)) continue;
+    const fmt = (n.match(/^(\d+x\d+)_/i) || [])[1]?.toLowerCase();
+    const row = fmt && rows.find((r) => r.format === fmt);
+    if (!row) { unplaced.push(n); continue; }
+    row.images.unshift(key);
+    inRows.add(key);
+    placed.push(n);
+  }
+  return { placed, unplaced };
 }
 
 // Server-proxied upload cap: Vercel rejects request bodies over ~4.5 MB and

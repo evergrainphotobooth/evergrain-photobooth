@@ -5,6 +5,8 @@
       "format": "2x6",
       "direction": "left",
       "images": [
+        "images/gallery/2x6_Haute_Magazine_13.jpg",
+        "images/gallery/2x6_Goop_Holiday_12.jpg",
         "images/gallery/2x6_Jenny_30th_11.jpg",
         "images/gallery/2x6_N&V_wedding_10.jpg",
         "images/gallery/2x6_V&J_wedding_9.jpg",
@@ -23,6 +25,7 @@
       "format": "4x6",
       "direction": "right",
       "images": [
+        "images/gallery/4x6_Haute_Magazine_14.jpg",
         "images/gallery/4x6_K&V_wedding_13.jpg",
         "images/gallery/4x6_Jenny_30th_12.jpg",
         "images/gallery/4x6_Halloween_11.jpg",
