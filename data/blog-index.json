@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T16:00:02.392Z",
+  "generated_at": "2026-12-15T16:00:02.365Z",
   "categories": [
     {
       "name": "Corporate Events & Brand Activations",
@@ -38,6 +38,30 @@
     }
   ],
   "posts": [
+    {
+      "title": "Is a Photo Booth Worth It at Your Wedding? What Couples Should Consider",
+      "slug": "is-a-photo-booth-worth-it-at-your-wedding",
+      "url": "/a-thousand-words/weddings-and-celebrations/is-a-photo-booth-worth-it-at-your-wedding",
+      "category": {
+        "name": "Weddings & Celebrations",
+        "slug": "weddings-and-celebrations"
+      },
+      "categories": [
+        {
+          "name": "Weddings & Celebrations",
+          "slug": "weddings-and-celebrations"
+        },
+        {
+          "name": "Photo Booth Planning Guides",
+          "slug": "photo-booth-planning-guides"
+        }
+      ],
+      "image": "https://zjwobaopuhanqsyyilzb.supabase.co/storage/v1/object/public/media/images/blogs/is-a-photo-booth-worth-it-at-your-wedding-what-couples-should-consider-mx6ym0ivy42l7.jpg",
+      "imageAlt": "Guests enjoying a professional DSLR photo booth rental at a luxury southern California wedding",
+      "date": "2026-12-15T16:00:00.253+00:00",
+      "dateLabel": "December 15, 2026",
+      "excerpt": "Wondering if are photo booths worth it for your wedding? Explore costs, guest engagement, wedding guest book alternatives, and what to consider before booking."
+    },
     {
       "title": "How to Choose the Right Photo Booth for Your Los Angeles Corporate Event",
       "slug": "how-to-choose-the-right-photo-booth-for-your-los-angeles-corporate-event",
