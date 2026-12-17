@@ -2,22 +2,101 @@
 
 > Evergrain Photobooth is a luxury open-air DSLR photo booth rental serving Los Angeles and Orange County. We bring a handcrafted walnut booth, real DSLR image quality, studio lighting, curated props, instant sharing, and an on-site attendant to weddings, corporate events, birthdays, and brand activations.
 
+A full page-by-page copy of the site's text for LLMs is available at [https://evergrainphotobooth.com/llms-full.txt](https://evergrainphotobooth.com/llms-full.txt).
+
 ## Key facts
-- Service: open-air DSLR photo booth rental (setup, attendant, prints, and online gallery included)
+- Service: open-air DSLR photo booth rental (setup, on-site attendant, prints, and an online gallery are included)
 - Service area: Los Angeles County, Orange County, and surrounding Southern California
-- Packages: The Candid ($600), The Moment ($750, most popular), The Glam ($1,050); add-ons available
+- Packages: The Candid ($600), The Moment ($750, most popular), The Glam ($1050); add-ons available
 - Contact: (626) 560-8330 · evergrainphotobooth@gmail.com
 - Booking: request a quote at https://evergrainphotobooth.com/get-started
 
 ## Main pages
-- [Home](https://evergrainphotobooth.com/): overview of the open-air DSLR photo booth experience
-- [The Booth](https://evergrainphotobooth.com/the-booth): what the booth is, how it works, what's included
-- [Packages](https://evergrainphotobooth.com/packages): the three rental tiers and full feature comparison
-- [Add-Ons](https://evergrainphotobooth.com/add-ons): custom templates, backdrops, prints, extra time, and more
-- [Our Story](https://evergrainphotobooth.com/our-story): who we are and why we built Evergrain
-- [FAQ](https://evergrainphotobooth.com/faq): common questions on pricing, space, setup, and coverage
-- [Get Started](https://evergrainphotobooth.com/get-started): request a quote / booking form
-- [Areas We Serve](https://evergrainphotobooth.com/areas-we-serve): neighborhoods and regions across LA & OC
+- [Home](https://evergrainphotobooth.com/): Overview of the open-air DSLR photo booth experience
+- [The Booth](https://evergrainphotobooth.com/the-booth): What the booth is, how it works, and what's included
+- [Packages](https://evergrainphotobooth.com/packages): The three rental tiers and full feature comparison
+- [Add-Ons](https://evergrainphotobooth.com/add-ons): Custom templates, backdrops, prints, extra time, and more
+- [Gallery](https://evergrainphotobooth.com/gallery): Real photos from weddings, corporate events, and celebrations
+- [Our Story](https://evergrainphotobooth.com/our-story): Who we are and why we built Evergrain
+- [FAQ](https://evergrainphotobooth.com/faq): Common questions on pricing, space, setup, timing, and coverage
+- [Get Started](https://evergrainphotobooth.com/get-started): Request a quote and check your date
+- [Areas We Serve](https://evergrainphotobooth.com/areas-we-serve): Neighborhoods and regions across LA & OC
 
-## A Thousand Words (blog)
-- [A Thousand Words](https://evergrainphotobooth.com/a-thousand-words): planning tips, inspiration, and photo booth guides
+## Service areas
+Open-air DSLR photo booth rental across these Southern California regions (each page lists the neighborhoods we cover).
+- [Areas We Serve](https://evergrainphotobooth.com/areas-we-serve): index of every region and neighborhood we serve
+- [Central Los Angeles](https://evergrainphotobooth.com/areas-we-serve/central-los-angeles)
+- [Orange County](https://evergrainphotobooth.com/areas-we-serve/orange-county)
+- [San Fernando Valley](https://evergrainphotobooth.com/areas-we-serve/san-fernando-valley)
+- [San Gabriel Valley](https://evergrainphotobooth.com/areas-we-serve/san-gabriel-valley)
+- [South Bay](https://evergrainphotobooth.com/areas-we-serve/south-bay)
+- [Southeast Los Angeles](https://evergrainphotobooth.com/areas-we-serve/southeast-los-angeles)
+- [Ventura County Edge](https://evergrainphotobooth.com/areas-we-serve/ventura-county-edge)
+- [Westside Los Angeles](https://evergrainphotobooth.com/areas-we-serve/westside-los-angeles)
+
+## A Thousand Words — Corporate Events & Brand Activations
+Guides for companies, agencies, planners, and brands looking to create a polished guest experience. Learn how custom templates, branded prints, and thoughtful booth design can support corporate events, launches, holiday parties, and activations.
+- [How to Choose the Right Photo Booth for Your Los Angeles Corporate Event](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/how-to-choose-the-right-photo-booth-for-your-los-angeles-corporate-event)
+- [Branded Photo Booth Experiences for Trade Shows](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/branded-photo-booth-experience-trade-shows)
+- [Top Corporate Event Entertainment Ideas for 2026](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/top-corporate-event-entertainment-ideas-2026)
+- [10 Ways a Photo Booth Makes Corporate Events More Engaging](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/10-ways-photo-booth-makes-corporate-events-engaging)
+- [GlamCam for Brand Activations: Turning Guests Into Your Best Content in 2026](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/glamcam-brand-activation-photo-booth-content)
+- [Photo Booth Ideas for Company Holiday Parties in Los Angeles](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/company-holiday-party-photo-booth-ideas-los-angeles)
+- [How to Choose a Photo Booth for a Corporate Event in Los Angeles](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/how-to-choose-corporate-event-photo-booth-rental-los-angeles)
+- [Corporate Photo Booth Ideas for Los Angeles Events](https://evergrainphotobooth.com/a-thousand-words/corporate-events-and-brand-activations/corporate-photo-booth-ideas-los-angeles-events)
+
+## A Thousand Words — Design, Templates & Guest Experience
+A closer look at the visual details that shape a memorable photo booth experience. From custom print designs and backdrops to guest flow and event styling, this category explores how thoughtful design makes every photo feel intentional.
+- [Why 2026 Couples Want a Photo Booth That Blends Into the Décor — Not a Prop in the Corner](https://evergrainphotobooth.com/a-thousand-words/design-templates-and-guest-experience/wedding-photo-booth-trends-2026-decor-integration)
+- [Custom Photo Booth Templates: What to Include for a Polished Event Look](https://evergrainphotobooth.com/a-thousand-words/design-templates-and-guest-experience/custom-photo-booth-templates-event-design)
+- [10 Wedding Reception Entertainment Ideas Guests Actually Remember](https://evergrainphotobooth.com/a-thousand-words/design-templates-and-guest-experience/wedding-reception-entertainment-ideas-guests-remember)
+
+## A Thousand Words — Los Angeles Event Guides
+Local planning guides for events across Los Angeles, Hollywood, DTLA, Beverly Hills, Pasadena, Santa Monica, Orange County, and surrounding areas. These articles highlight location-specific photo booth ideas, venue considerations, and event inspiration.
+- [Photo Booth Rental Guide for Hollywood Events](https://evergrainphotobooth.com/a-thousand-words/los-angeles-event-guides/hollywood-event-photo-booth-rental-guide)
+- [10 Outdoor Event Photo Booth Ideas for Summer Parties](https://evergrainphotobooth.com/a-thousand-words/los-angeles-event-guides/outdoor-event-photo-booth-ideas-summer-parties)
+
+## A Thousand Words — Photo Booth Planning Guides
+Helpful guides for choosing, booking, and preparing for your photo booth experience. From pricing and setup needs to package comparisons and planning checklists, these articles help you feel confident before the event day arrives.
+- [7 Questions to Ask Before Hiring a Photo Booth Company](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/how-to-choose-a-photo-booth-company)
+- [Do You Really Need a 360 Booth? An Honest 2026 Take for LA Events](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/do-you-really-need-360-photo-booth-la-events)
+- [What’s Included in a Premium Photo Booth Rental?](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/whats-included-premium-photo-booth-rental)
+- [What To Look For When Booking a Photo Booth](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/what-to-look-for-booking-photo-booth-rental)
+- [DSLR vs iPad Photo Booth: What’s the Difference?](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/dslr-vs-ipad-photo-booth)
+- [How Much Does a Photo Booth Rental Cost in Los Angeles?](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/how-much-does-a-photo-booth-rental-cost-in-los-angeles)
+- [iPad vs DSLR Photo Booths: The Truth Nobody Tells You Before Booking](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/ipad-vs-dslr-photo-booths-the-truth-before-booking)
+- [Which Photo Booth Type Fits Your Event: Open-Air, 360, Mirror, or Enclosed](https://evergrainphotobooth.com/a-thousand-words/photo-booth-planning-guides/choosing-best-photo-booth-rental)
+
+## A Thousand Words — Photo Booth Trends & Ideas
+Fresh ideas, creative inspiration, and emerging trends in the world of modern photo booths. Explore what is popular, what feels timeless, and how to bring a more memorable guest experience to your next event.
+- [Beyond the Photo Strip: The Photo Booth Keepsakes Couples Are Choosing in 2026](https://evergrainphotobooth.com/a-thousand-words/photo-booth-trends-and-ideas/wedding-photo-booth-keepsakes-trends-2026)
+- [AI Photo Booths in 2026: What's Actually Worth It vs. What's Just a Filter](https://evergrainphotobooth.com/a-thousand-words/photo-booth-trends-and-ideas/ai-photo-booths-2026-worth-it-vs-filter)
+- [The Glam Booth Trend, Explained: Why Black-and-White Editorial Photos Are Everywhere in 2026](https://evergrainphotobooth.com/a-thousand-words/photo-booth-trends-and-ideas/glam-booth-trend-black-white-editorial-photos)
+- [Black-and-White Photo Booth Ideas for Timeless Event Photos](https://evergrainphotobooth.com/a-thousand-words/photo-booth-trends-and-ideas/black-and-white-photo-booth-ideas-timeless-event-photos)
+- [15 Wedding Photo Booth Trends Couples Are Loving in 2026](https://evergrainphotobooth.com/a-thousand-words/photo-booth-trends-and-ideas/wedding-photo-booth-trends-2026)
+- [Glam Photo Booth vs Standard Photo Booth: Which Should You Choose?](https://evergrainphotobooth.com/a-thousand-words/photo-booth-trends-and-ideas/glam-photo-booth-vs-standard-photo-booth)
+
+## A Thousand Words — Real Events & Behind the Booth
+Stories, galleries, and behind-the-scenes notes from real Evergrain events. See how the booth comes to life at weddings, corporate gatherings, private parties, and brand moments across Southern California and beyond.
+- [A Look Inside Evergrain’s Handcrafted Oak Photo Booth Design](https://evergrainphotobooth.com/a-thousand-words/real-events-and-behind-the-booth/evergrain-handcrafted-oak-luxury-photo-booth-rental)
+- [Behind the Booth: How Evergrain Creates a Polished Photo Booth Experience](https://evergrainphotobooth.com/a-thousand-words/real-events-and-behind-the-booth/luxury-photo-booth-rental-evergrain-experience)
+
+## A Thousand Words — Weddings & Celebrations
+Inspiration and planning advice for weddings, showers, birthdays, engagements, quinceañeras, anniversaries, and private celebrations. Explore photo booth ideas that feel elevated, personal, and beautifully matched to the moment.
+- [Is a Photo Booth Worth It at Your Wedding? What Couples Should Consider](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/is-a-photo-booth-worth-it-at-your-wedding)
+- [Wedding Reception Activities Beyond Dancing](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/wedding-reception-entertainment-ideas-beyond-dancing)
+- [How to Create a Wedding Guest Book Using Photo Booth Prints](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/wedding-guest-book-photo-booth-prints)
+- [Why Does One Photo Booth Cost $500 and Another Cost $1,500?](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/photo-booth-rental-cost-explained)
+- [15 Summer Wedding Trends Couples Are Loving in 2026](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/summer-wedding-trends-2026)
+- [The Ultimate Los Angeles Wedding Photo Booth Cost Guide for 2026](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/los-angeles-wedding-photo-booth-cost-guide-2026)
+- [How to Match Your Photo Booth to Your Wedding Design?](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/how-to-match-your-photo-booth-to-your-wedding-design)
+- [Is a Photo Booth Worth It for a Wedding?](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/is-a-photo-booth-worth-it-for-a-wedding)
+- [Wedding Photo Booth Rental Guide for Los Angeles Couples](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/wedding-photo-booth-rental-los-angeles-guide)
+- [Easy Photo Booth Pose Ideas for Weddings and Events](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/easy-photo-booth-pose-ideas-weddings-events)
+- [How to Create a Guest Experience They’ll Talk About After the Wedding](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/create-unforgettable-wedding-guest-experience)
+- [Why a Photobooth Is the Secret Ingredient for an Unforgettable LA Wedding](https://evergrainphotobooth.com/a-thousand-words/weddings-and-celebrations/why-a-photobooth-is-the-secret-ingredient-for-an-unforgettable-la-wedding)
+
+## Optional
+- [A Thousand Words (blog home)](https://evergrainphotobooth.com/a-thousand-words): all guides and inspiration
+- [Privacy Policy](https://evergrainphotobooth.com/privacy-policy)
+- [Terms](https://evergrainphotobooth.com/terms)

@@ -7,7 +7,8 @@
     "build:home": "node scripts/build-home.mjs",
     "regen:services": "node scripts/build-services.mjs",
     "regen:areas": "node scripts/build-areas.mjs",
-    "regen:seo": "node scripts/seo-insert.mjs && node scripts/generate-sitemap.mjs",
+    "regen:seo": "node scripts/seo-insert.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-llms-txt.mjs && node scripts/generate-llms-full-txt.mjs",
+    "regen:llms": "node scripts/generate-llms-txt.mjs && node scripts/generate-llms-full-txt.mjs",
     "regen": "npm run build:home && npm run regen:services && npm run regen:areas && npm run regen:seo"
   }
 }
