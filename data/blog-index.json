@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T16:00:02.365Z",
+  "generated_at": "2026-12-25T16:00:02.481Z",
   "categories": [
     {
       "name": "Corporate Events & Brand Activations",
@@ -38,6 +38,30 @@
     }
   ],
   "posts": [
+    {
+      "title": "Beyond the Logo: How Custom Branded Photo Booths Elevate Brand Activations",
+      "slug": "custom-branded-photo-booths-brand-activations",
+      "url": "/a-thousand-words/corporate-events-and-brand-activations/custom-branded-photo-booths-brand-activations",
+      "category": {
+        "name": "Corporate Events & Brand Activations",
+        "slug": "corporate-events-and-brand-activations"
+      },
+      "categories": [
+        {
+          "name": "Corporate Events & Brand Activations",
+          "slug": "corporate-events-and-brand-activations"
+        },
+        {
+          "name": "Design, Templates & Guest Experience",
+          "slug": "design-templates-and-guest-experience"
+        }
+      ],
+      "image": "https://zjwobaopuhanqsyyilzb.supabase.co/storage/v1/object/public/media/images/blogs/beyond-the-logo-how-custom-branded-photo-booths-elevate-brand-activations-mx6ypbad4yrdu.jpg",
+      "imageAlt": "Custom branded photo booth experience at a corporate brand activation in Los Angeles",
+      "date": "2026-12-25T16:00:00.283+00:00",
+      "dateLabel": "December 25, 2026",
+      "excerpt": "Discover how custom branded photo booths elevate corporate event entertainment and experiential marketing campaigns with immersive design."
+    },
     {
       "title": "Is a Photo Booth Worth It at Your Wedding? What Couples Should Consider",
       "slug": "is-a-photo-booth-worth-it-at-your-wedding",
