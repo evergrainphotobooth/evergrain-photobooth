@@ -5,6 +5,8 @@
    Rows are defined by the CMS in js/data/gallery-rows.json:
      { "rows": [ { "id", "format": "2x6|4x6|6x4", "direction":
                    "left|right", "images": ["images/gallery/..."] } ] }
+   The CMS decides WHICH photos are in a row; their order is shuffled
+   on every page load, so rows never read in filename/number order.
    Each row is a seamless, infinite marquee that fades into the
    background at both edges and pauses while hovered. Every row runs
    at one consistent pace (SPEED px/sec). Clicking a photo opens a
@@ -13,7 +15,7 @@
 
    If the config is missing, it falls back to the legacy behaviour:
    bucket images by the <size>_ prefix in their filename and lay them
-   out as 2x6 ← / 4x6 → / 6x4 ← / 6x4 → (newest index on the left).
+   out as 2x6 ← / 4x6 → / 6x4 ← / 6x4 → (also shuffled).
    ========================================================= */
 (function () {
   const mount = document.querySelector("[data-gallery-marquees]");
@@ -190,6 +192,16 @@
     ];
   }
 
+  // Fisher–Yates; returns a new array.
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function renderRows(rows) {
     mount.innerHTML = "";
     let dirFlip = "left";
@@ -197,7 +209,7 @@
       const fmt = ["2x6", "4x6", "6x4"].includes(row.format) ? row.format : "6x4";
       const dir = row.direction === "left" || row.direction === "right" ? row.direction : dirFlip;
       dirFlip = dirFlip === "left" ? "right" : "left";
-      const keys = (row.images || []).filter((k) => typeof k === "string" && k);
+      const keys = shuffle((row.images || []).filter((k) => typeof k === "string" && k));
       if (!keys.length) return;
       const el = document.createElement("div");
       el.className = `gm-row gm-row--${fmt}`;
