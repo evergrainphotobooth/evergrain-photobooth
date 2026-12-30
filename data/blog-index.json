@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T16:00:02.481Z",
+  "generated_at": "2026-12-30T16:00:02.499Z",
   "categories": [
     {
       "name": "Corporate Events & Brand Activations",
@@ -38,6 +38,34 @@
     }
   ],
   "posts": [
+    {
+      "title": "How to Incorporate a Photo Booth Into Your Wedding Without Compromising Your Aesthetic",
+      "slug": "how-to-incorporate-a-photo-booth-into-your-wedding-without-compromising-your-aesthetic",
+      "url": "/a-thousand-words/weddings-and-celebrations/how-to-incorporate-a-photo-booth-into-your-wedding-without-compromising-your-aesthetic",
+      "category": {
+        "name": "Weddings & Celebrations",
+        "slug": "weddings-and-celebrations"
+      },
+      "categories": [
+        {
+          "name": "Weddings & Celebrations",
+          "slug": "weddings-and-celebrations"
+        },
+        {
+          "name": "Design, Templates & Guest Experience",
+          "slug": "design-templates-and-guest-experience"
+        },
+        {
+          "name": "Photo Booth Trends & Ideas",
+          "slug": "photo-booth-trends-and-ideas"
+        }
+      ],
+      "image": "https://zjwobaopuhanqsyyilzb.supabase.co/storage/v1/object/public/media/images/blogs/how-to-incorporate-a-photo-booth-into-your-wedding-without-compromising-your-aesthetic-mx6ys3xg0x6ag.jpg",
+      "imageAlt": "A stylish couple posing in front of a minimalist floral backdrop during a wedding photo booth rental experience in Los Angeles",
+      "date": "2026-12-30T16:00:00.26+00:00",
+      "dateLabel": "December 30, 2026",
+      "excerpt": "Discover how to seamlessly blend a luxury wedding photo booth rental into your big day without compromising your carefully curated aesthetic and design."
+    },
     {
       "title": "Beyond the Logo: How Custom Branded Photo Booths Elevate Brand Activations",
       "slug": "custom-branded-photo-booths-brand-activations",
